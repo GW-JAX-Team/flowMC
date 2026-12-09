@@ -37,7 +37,7 @@ class _ResetSteppers(Strategy):
 
 
 def _make_sampler(
-    strategy_order, strategies, resources, tmp_path=None, checkpoint_interval=1e-9
+    strategy_order, strategies, resources, tmp_path, checkpoint_interval=1e-9
 ):
     """Build a Sampler via __new__ with checkpoint attrs explicitly set."""
     s = Sampler.__new__(Sampler)
@@ -47,9 +47,8 @@ def _make_sampler(
     s.resources = resources
     s.strategies = strategies
     s.strategy_order = strategy_order
-    s.outdir = str(tmp_path) if tmp_path is not None else "./outdir/"
-    # Use interval=0 to disable checkpointing when no tmp_path is provided.
-    s.checkpoint_interval = checkpoint_interval if tmp_path is not None else 0.0
+    s.outdir = str(tmp_path)
+    s.checkpoint_interval = checkpoint_interval
     s._prev_elapsed = 0.0
     return s
 

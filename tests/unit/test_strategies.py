@@ -1228,7 +1228,7 @@ class TestCheckEarlyStop:
         key, resources, pos = strategy(key, resources, pos, {})
         assert _early_stop_state(resources).data["early_stopped"] is False
 
-    def test_reset_steppers_does_not_re_trigger_skip(self):
+    def test_reset_steppers_does_not_re_trigger_skip(self, tmp_path):
         """Production strategies must run after reset_steppers even when early stopped.
 
         Regression: the post-strategy scan would fire immediately after
@@ -1287,6 +1287,7 @@ class TestCheckEarlyStop:
         sampler.resources = resources
         sampler.strategies = strategies
         sampler.strategy_order = strategy_order
+        sampler.outdir = str(tmp_path)
         sampler.sample(jnp.zeros((2, 2)), {})
 
         assert "production_step" in execution_log, (
