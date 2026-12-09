@@ -41,8 +41,13 @@ class MALA(ProposalBase):
             periodic_bounds: Array of shape (n_dim, 2) with [lower, upper] bounds
                 for each periodic dimension. Only used where periodic_mask is True.
                 If None, no periodic boundaries are applied.
+
+        Raises:
+            ValueError: If any element of step_size is not positive.
         """
         super().__init__()
+        if not jnp.all(jnp.asarray(step_size) > 0):
+            raise ValueError(f"step_size must be positive, got {step_size}.")
         self.step_size = step_size
         n_dim = (
             jnp.asarray(step_size).shape[0] if jnp.asarray(step_size).ndim > 0 else 1

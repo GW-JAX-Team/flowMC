@@ -64,7 +64,19 @@ class HMC(ProposalBase):
             periodic_bounds: Array of shape (n_dim, 2) with [lower, upper] bounds
                 for each periodic dimension. Only used where periodic_mask is True.
                 If None, no periodic boundaries are applied.
+
+        Raises:
+            ValueError: If n_leapfrog is less than 1, or step_size or any element
+                of condition_matrix is not positive.
         """
+        if n_leapfrog < 1:
+            raise ValueError(f"n_leapfrog must be at least 1, got {n_leapfrog}.")
+        if not jnp.all(jnp.asarray(step_size) > 0):
+            raise ValueError(f"step_size must be positive, got {step_size}.")
+        if not jnp.all(jnp.asarray(condition_matrix) > 0):
+            raise ValueError(
+                f"condition_matrix must be positive, got {condition_matrix}."
+            )
         self.condition_matrix = condition_matrix
         self.step_size = step_size
 

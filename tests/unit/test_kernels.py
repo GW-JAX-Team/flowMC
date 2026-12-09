@@ -1,5 +1,6 @@
 import jax
 import jax.numpy as jnp
+import pytest
 from jaxtyping import Array, Float, PyTree
 
 from flowMC.resource.buffers import Buffer
@@ -28,6 +29,20 @@ class TestHMC:
         assert HMC_obj.periodic_mask.shape == (n_dims,)
         assert not jnp.any(HMC_obj.periodic_mask)
         assert HMC_obj.periodic_bounds.shape == (n_dims, 2)
+
+    @pytest.mark.parametrize(
+        "kwargs, name",
+        [
+            ({"n_leapfrog": 0}, "n_leapfrog"),
+            ({"n_leapfrog": -1}, "n_leapfrog"),
+            ({"step_size": 0.0}, "step_size"),
+            ({"condition_matrix": jnp.array([1.0, 0.0])}, "condition_matrix"),
+        ],
+    )
+    def test_rejects_invalid_arguments(self, kwargs, name):
+        kwargs = {"condition_matrix": jnp.ones(n_dims), **kwargs}
+        with pytest.raises(ValueError, match=name):
+            HMC(**kwargs)
 
     def test_print_params(self, caplog):
         import logging
@@ -333,6 +348,10 @@ class TestMALA:
         assert not jnp.any(MALA_obj.periodic_mask)
         assert MALA_obj.periodic_bounds.shape == (n_dims, 2)
 
+    def test_rejects_non_positive_step_size(self):
+        with pytest.raises(ValueError, match="step_size"):
+            MALA(step_size=jnp.array([0.1, 0.0]))
+
     def test_print_params(self, caplog):
         import logging
 
@@ -608,6 +627,10 @@ class TestGRW:
         assert GRW_obj.periodic_mask.shape == (n_dims,)
         assert not jnp.any(GRW_obj.periodic_mask)
         assert GRW_obj.periodic_bounds.shape == (n_dims, 2)
+
+    def test_rejects_non_positive_step_size(self):
+        with pytest.raises(ValueError, match="step_size"):
+            GaussianRandomWalk(step_size=jnp.array([0.1, 0.0]))
 
     def test_print_params(self, caplog):
         import logging
