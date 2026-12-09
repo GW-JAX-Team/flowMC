@@ -285,6 +285,7 @@ Use this when vmapping over all chains simultaneously exceeds device memory.
 Store every `local_thinning`-th position from the local sampler.
 Default `1` (store all).
 All `n_local_steps` are always executed — thinning only controls which steps are written to the buffer.
+If `local_thinning` does not divide `n_local_steps`, the remaining steps at the end of each loop are executed but not stored.
 Increasing it reduces memory and the number of training samples available to the normalizing flow, but also reduces autocorrelation in the stored samples.
 The acceptance rate stored per slot is the mean over the corresponding thinning window.
 Note that `local_thinning` must not exceed `n_local_steps`.

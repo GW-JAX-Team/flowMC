@@ -7,6 +7,7 @@ from jaxtyping import Array, Float
 
 from flowMC.resource.base import Resource
 from flowMC.resource.buffers import Buffer
+from flowMC.resource.kernel.base import ProposalBase
 from flowMC.resource.kernel.Gaussian_random_walk import GaussianRandomWalk
 from flowMC.resource.kernel.HMC import HMC
 from flowMC.resource.kernel.MALA import MALA
@@ -27,6 +28,29 @@ def log_posterior(x, data=None):
     if data is None:
         data = {}
     return -0.5 * jnp.sum((x - data["data"]) ** 2)
+
+
+class CounterKernel(ProposalBase):
+    """Moves the position by +1 per step; accepts when the new position is even."""
+
+    def __init__(self):
+        pass
+
+    def kernel(self, rng_key, position, log_prob, logpdf, data):
+        if "n_steps" in data:
+            steps = position + jnp.arange(1, data["n_steps"] + 1)[:, None]
+            log_probs = jnp.full(data["n_steps"], log_prob)
+            return steps, log_probs, steps[:, 0] % 2 == 0
+        return position + 1, log_prob, (position[0] + 1) % 2 == 0
+
+    def print_parameters(self):
+        pass
+
+    def save_resource(self, path):
+        pass
+
+    def load_resource(self, path):
+        return self
 
 
 class TestOptimizationStrategies:
@@ -542,7 +566,7 @@ class TestThinning:
     def test_serial_steps_thinning_shape_consistency(self):
         """Test that positions, log_probs, and acceptances have matching shapes with thinning."""
         thinning = 3
-        n_stored = (self.n_steps + thinning - 1) // thinning  # Expected stored steps
+        n_stored = self.n_steps // thinning
 
         test_position = Buffer(
             "test_position", (self.n_chains, n_stored, self.n_dims), 1
@@ -603,10 +627,22 @@ class TestThinning:
         assert jnp.all(jnp.isfinite(resources["test_log_prob"].data))
         assert jnp.all(jnp.isfinite(resources["test_acceptance"].data))
 
+    @pytest.mark.parametrize("cls", [TakeSerialSteps, TakeGroupSteps])
+    def test_thinning_exceeds_n_steps(self, cls):
+        with pytest.raises(ValueError, match=r"thinning \(3\).*n_steps \(2\)"):
+            cls(
+                "logpdf",
+                "kernel",
+                "sampler_state",
+                ["test_position", "test_log_prob", "test_acceptance"],
+                n_steps=2,
+                thinning=3,
+            )
+
     @pytest.mark.parametrize("n_steps,thinning", [(10, 3), (12, 3), (11, 4), (20, 1)])
     def test_thinning_various_combinations(self, n_steps, thinning):
         """Test various n_steps and thinning combinations."""
-        n_stored = (n_steps + thinning - 1) // thinning
+        n_stored = n_steps // thinning
 
         test_position = Buffer(
             "test_position", (self.n_chains, n_stored, self.n_dims), 1
@@ -662,7 +698,7 @@ class TestThinning:
         """Test that acceptance rates are averaged correctly for thinned windows."""
         n_steps = 10
         thinning = 3
-        n_stored = 4  # indices 0, 3, 6, 9
+        n_stored = 3  # indices 2, 5, 8
 
         test_position = Buffer(
             "test_position", (self.n_chains, n_stored, self.n_dims), 1
@@ -716,65 +752,55 @@ class TestThinning:
         # Check the shape is as expected
         assert acceptance_data.shape == (self.n_chains, n_stored)
 
-    def test_acceptance_averaging_exact_values(self):
-        """Test exact acceptance averaging values with deterministic pattern."""
-        # Test case: 11 steps with thinning=3
-        # Simulate what TakeSerialSteps produces internally
-        n_steps = 11
-        thinning = 3
-
-        # Acceptance pattern: [1, 1, 0, 1, 1, 1, 0, 0, 1, 1, 999]
-        # Positions stored at indices: 0, 3, 6, 9
-        # Expected acceptance averaging:
-        #   acceptance[0] = accept[0] = 1.0
-        #   acceptance[1] = mean(accept[1:4]) = mean([1,0,1]) = 2/3
-        #   acceptance[2] = mean(accept[4:7]) = mean([1,1,0]) = 2/3
-        #   acceptance[3] = mean(accept[7:10]) = mean([0,1,1]) = 2/3
-        #   accept[10] = 999 is discarded
-
-        # Simulate the do_accepts array that would come from kernel
-        do_accepts = jnp.array(
-            [[1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0, 999.0]]
+    @pytest.mark.parametrize("cls", [TakeSerialSteps, TakeGroupSteps])
+    @pytest.mark.parametrize(
+        "n_steps,expected_positions,expected_accs,expected_last",
+        [
+            (6, [3, 6, 9, 12], [1 / 3, 2 / 3, 1 / 3, 2 / 3], 12),
+            (7, [3, 6, 10, 13], [1 / 3, 2 / 3, 2 / 3, 1 / 3], 14),
+        ],
+    )
+    def test_thinning_across_calls(
+        self, cls, n_steps, expected_positions, expected_accs, expected_last
+    ):
+        """Two calls store the last step of each full block and continue from the last step."""
+        resources = {
+            "test_position": Buffer("test_position", (1, 4, 1), 1),
+            "test_log_prob": Buffer("test_log_prob", (1, 4), 1),
+            "test_acceptance": Buffer("test_acceptance", (1, 4), 1),
+            "logpdf": LogPDF(lambda x, data: 0.0 * x.sum(), n_dims=1),
+            "kernel": CounterKernel(),
+            "sampler_state": State(
+                {
+                    "test_position": "test_position",
+                    "test_log_prob": "test_log_prob",
+                    "test_acceptance": "test_acceptance",
+                },
+                name="sampler_state",
+            ),
+        }
+        strategy = cls(
+            "logpdf",
+            "kernel",
+            "sampler_state",
+            ["test_position", "test_log_prob", "test_acceptance"],
+            n_steps=n_steps,
+            thinning=3,
         )
-
-        # Apply the thinning logic from take_steps.py
-        positions = jnp.arange(n_steps).reshape(1, n_steps)[:, ::thinning]
-        n_stored_steps = positions.shape[1]
-
-        # First acceptance is just index 0
-        first_accept = do_accepts[:, 0:1]
-
-        # Remaining acceptances: reshape and mean
-        n_remaining = n_stored_steps - 1
-        if n_remaining > 0:
-            remaining_accepts = (
-                do_accepts[:, 1 : 1 + n_remaining * thinning]
-                .reshape(do_accepts.shape[0], n_remaining, thinning)
-                .mean(axis=2)
+        position = jnp.zeros((1, 1))
+        for _ in range(2):
+            _, resources, position = strategy(
+                jax.random.key(0), resources, position, {}
             )
-            do_accepts_thinned = jnp.concatenate(
-                [first_accept, remaining_accepts], axis=1
-            )
-        else:
-            do_accepts_thinned = first_accept
 
-        # Expected values
-        expected = jnp.array([[1.0, 2.0 / 3.0, 2.0 / 3.0, 2.0 / 3.0]])
-
-        # Verify acceptance values match expected averages
-        assert jnp.allclose(do_accepts_thinned, expected, atol=1e-6), (
-            f"Expected {expected}, got {do_accepts_thinned}"
+        assert jnp.array_equal(
+            resources["test_position"].data[0, :, 0], jnp.array(expected_positions)
         )
-
-        # Verify that the 999.0 value (index 10) was NOT included
-        assert jnp.all(do_accepts_thinned < 10.0), (
-            "Discarded value was incorrectly included"
+        assert jnp.allclose(
+            resources["test_acceptance"].data[0], jnp.array(expected_accs)
         )
-
-        # Verify shape matches positions
-        assert do_accepts_thinned.shape == positions.shape[:2], (
-            f"Shape mismatch: acceptances {do_accepts_thinned.shape} vs positions {positions.shape[:2]}"
-        )
+        assert position[0, 0] == expected_last
+        assert strategy.current_position == 4
 
 
 class TestAdaptStepSize:
