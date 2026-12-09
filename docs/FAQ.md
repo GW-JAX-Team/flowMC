@@ -5,7 +5,7 @@
 This usually means you are setting the step size of the local sampler to be too big.
 Try reducing the step size in your local sampler.
 
-Alternative, this could also mean your sampler is proposing in a region where the target log-PDF is ill-defined (i.e. NaN either in `logpdf` or its derivative if you are using a gradient-based local sampler).
+Alternatively, this could also mean your sampler is proposing in a region where the target log-PDF is ill-defined (i.e. NaN either in `logpdf` or its derivative if you are using a gradient-based local sampler).
 It is worth making sure your `logpdf` is well-defined across the entire region you are sampling.
 
 **In order for my local sampler to accept, I have to choose a very small step size, which makes my chain very correlated.**
