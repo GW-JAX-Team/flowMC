@@ -2937,7 +2937,7 @@
 <p><strong>My local sampler is not accepting</strong></p>
 <p>This usually means you are setting the step size of the local sampler to be too big.
 Try reducing the step size in your local sampler.</p>
-<p>Alternative, this could also mean your sampler is proposing in a region where the target log-PDF is ill-defined (i.e. NaN either in <code>logpdf</code> or its derivative if you are using a gradient-based local sampler).
+<p>Alternatively, this could also mean your sampler is proposing in a region where the target log-PDF is ill-defined (i.e. NaN either in <code>logpdf</code> or its derivative if you are using a gradient-based local sampler).
 It is worth making sure your <code>logpdf</code> is well-defined across the entire region you are sampling.</p>
 <p><strong>In order for my local sampler to accept, I have to choose a very small step size, which makes my chain very correlated.</strong></p>
 <p>This usually indicate some of your parameters are much better measured than others.
