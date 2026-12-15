@@ -4730,10 +4730,12 @@ The tempered log-density is</p>
 <h3 id="n_temperatures">n_temperatures<a class="headerlink" href="#n_temperatures" title="Permanent link">¤</a></h3>
 <p>Number of temperature levels, including the target (temperature = 1).
 Default <code>5</code>.
+Must be at least 2.
 Chains at higher temperatures explore the prior more freely and occasionally swap positions with the target chains, helping escape local modes.</p>
 <h3 id="max_temperature">max_temperature<a class="headerlink" href="#max_temperature" title="Permanent link">¤</a></h3>
 <p>Highest temperature in the ladder.
 Default <code>5.0</code>.
+Must be at least 1.
 The temperatures are spaced linearly between 1 and <code>max_temperature</code>.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.</p>
 <h3 id="n_tempered_steps">n_tempered_steps<a class="headerlink" href="#n_tempered_steps" title="Permanent link">¤</a></h3>

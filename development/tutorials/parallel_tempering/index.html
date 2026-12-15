@@ -3094,7 +3094,6 @@
     <span class="n">target_dual_moon</span><span class="p">,</span>
     <span class="k">lambda</span> <span class="n">x</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">jnp</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span>
     <span class="n">n_dims</span><span class="o">=</span><span class="n">n_dims</span><span class="p">,</span>
-    <span class="n">n_temps</span><span class="o">=</span><span class="n">n_temps</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="n">tempered_initial_position</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span>
     <span class="n">subkey</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">n_temps</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">)</span>

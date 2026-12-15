@@ -3450,7 +3450,7 @@ The main purpose of this class is to wrap the log-pdf function into the unified 
       </thead>
       <tbody>
             <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="__init__(log_likelihood: Callable[[Float[Array, &#x27; n_dim&#x27;], PyTree], Float[Array, 1]], log_prior: Callable[[Float[Array, &#x27; n_dim&#x27;], PyTree], Float[Array, 1]], variables=None, n_dims=None, n_temps=5, max_temp=100) -&gt; None (flowMC.resource.logPDF.TemperedPDF.__init__)" href="./#flowMC.resource.logPDF.TemperedPDF.__init__">__init__</a></code></td>
+              <td><code><a class="autorefs autorefs-internal" title="__init__(log_likelihood: Callable[[Float[Array, &#x27; n_dim&#x27;], PyTree], Float[Array, 1]], log_prior: Callable[[Float[Array, &#x27; n_dim&#x27;], PyTree], Float[Array, 1]], variables=None, n_dims=None) -&gt; None (flowMC.resource.logPDF.TemperedPDF.__init__)" href="./#flowMC.resource.logPDF.TemperedPDF.__init__">__init__</a></code></td>
               <td>
                 <div class="doc-md-description">
                   <p>Args:</p>
@@ -3480,7 +3480,7 @@ The main purpose of this class is to wrap the log-pdf function into the unified 
 
 
 <h3 id="flowMC.resource.logPDF.TemperedPDF.__init__" class="doc doc-heading">
-            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">],</span> <span class="n">PyTree</span><span class="p">],</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">log_prior</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">],</span> <span class="n">PyTree</span><span class="p">],</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">variables</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_dims</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_temps</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">max_temp</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">log_likelihood</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">],</span> <span class="n">PyTree</span><span class="p">],</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">log_prior</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">],</span> <span class="n">PyTree</span><span class="p">],</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">variables</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_dims</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
 
 <a href="#flowMC.resource.logPDF.TemperedPDF.__init__" class="headerlink" title="Permanent link">¤</a></h3>
 
@@ -3568,38 +3568,6 @@ The main purpose of this class is to wrap the log-pdf function into the unified 
             </td>
             <td>
                   <code>None</code>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>n_temps</code>
-            </td>
-            <td>
-                  <code><span title="int">int</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Number of temperature levels (unused, reserved).</p>
-              </div>
-            </td>
-            <td>
-                  <code>5</code>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>max_temp</code>
-            </td>
-            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Maximum temperature (unused, reserved).</p>
-              </div>
-            </td>
-            <td>
-                  <code>100</code>
             </td>
           </tr>
       </tbody>
