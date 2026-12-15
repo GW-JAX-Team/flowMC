@@ -163,6 +163,10 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
                 f"({n_global_steps}). This would result in zero samples being stored. "
                 f"Either increase n_global_steps or decrease global_thinning."
             )
+        if n_temperatures < 2:
+            raise ValueError(f"n_temperatures ({n_temperatures}) must be at least 2.")
+        if max_temperature < 1:
+            raise ValueError(f"max_temperature ({max_temperature}) must be at least 1.")
 
         n_training_steps = (
             n_local_steps // local_thinning * n_training_loops
@@ -243,7 +247,6 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
             log_likelihood,
             logprior,
             n_dims=n_dims,
-            n_temps=n_temperatures,
         )
         tempered_positions = Buffer(
             "tempered_positions", (n_chains, n_temperatures - 1, n_dims), 2

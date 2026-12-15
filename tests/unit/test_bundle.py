@@ -496,3 +496,30 @@ def test_pt_bundle_tempers_only_the_likelihood(bundle_cls):
         bundle.resources["tempered_logpdf"].tempered_log_pdf(4.0, x, {}),
         log_likelihood / 4.0 + log_prior,
     )
+
+
+@pytest.mark.parametrize(
+    "bundle_cls",
+    [RQSpline_MALA_PT_Bundle, RQSpline_HMC_PT_Bundle, RQSpline_GRW_PT_Bundle],
+)
+@pytest.mark.parametrize(
+    "kwargs,match",
+    [
+        ({"n_temperatures": 1}, r"n_temperatures \(1\) must be at least 2"),
+        ({"max_temperature": 0.5}, r"max_temperature \(0.5\) must be at least 1"),
+    ],
+)
+def test_pt_bundle_invalid_temperatures(bundle_cls, kwargs, match):
+    with pytest.raises(ValueError, match=match):
+        bundle_cls(
+            rng_key=jax.random.key(0),
+            n_chains=2,
+            n_dims=3,
+            logpdf=logpdf,
+            n_local_steps=10,
+            n_global_steps=5,
+            n_training_loops=1,
+            n_production_loops=1,
+            n_epochs=1,
+            **kwargs,
+        )

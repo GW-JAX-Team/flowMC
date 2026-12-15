@@ -356,12 +356,14 @@ so the prior is preserved at all temperatures.
 
 Number of temperature levels, including the target (temperature = 1).
 Default `5`.
+Must be at least 2.
 Chains at higher temperatures explore the prior more freely and occasionally swap positions with the target chains, helping escape local modes.
 
 ### max_temperature
 
 Highest temperature in the ladder.
 Default `5.0`.
+Must be at least 1.
 The temperatures are spaced linearly between 1 and `max_temperature`.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.
 
