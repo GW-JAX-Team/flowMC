@@ -68,8 +68,6 @@ class TestLogPDF:
             self.posterior,
             lambda x, data: jnp.zeros(1),
             n_dims=self.n_dims,
-            n_temps=n_temps,
-            max_temp=100,
         )
         inputs = jnp.ones((n_temps, self.n_dims)).astype(jnp.float32)
         data = {"data": jnp.ones(self.n_dims)}

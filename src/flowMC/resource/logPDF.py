@@ -111,8 +111,6 @@ class TemperedPDF(LogPDF):
         log_prior: Callable[[Float[Array, " n_dim"], PyTree], Float[Array, "1"]],
         variables=None,
         n_dims=None,
-        n_temps=5,
-        max_temp=100,
     ) -> None:
         """
         Args:
@@ -121,8 +119,6 @@ class TemperedPDF(LogPDF):
             log_prior (Callable): Log-prior function ``f(x, data) -> Float``.
             variables (list[Variable], optional): Named variable list. Defaults to None.
             n_dims (int, optional): Dimension count if ``variables`` is None.
-            n_temps (int): Number of temperature levels (unused, reserved).
-            max_temp (float): Maximum temperature (unused, reserved).
         """
         super().__init__(log_likelihood, variables, n_dims)
         self.log_prior = log_prior
