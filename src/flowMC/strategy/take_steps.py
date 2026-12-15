@@ -70,8 +70,10 @@ class TakeSteps(Strategy):
             verbose (bool): Enable debug logging. Defaults to False.
 
         Raises:
-            ValueError: If ``thinning`` exceeds ``n_steps``.
+            ValueError: If ``thinning`` is below 1 or exceeds ``n_steps``.
         """
+        if thinning < 1:
+            raise ValueError(f"thinning ({thinning}) must be at least 1.")
         if thinning > n_steps:
             raise ValueError(
                 f"thinning ({thinning}) must not exceed n_steps ({n_steps})."

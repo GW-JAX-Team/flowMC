@@ -368,6 +368,19 @@ class TestNFStrategies:
 
         NFProposal(model)
 
+    @pytest.mark.parametrize(
+        "kwargs,match",
+        [
+            ({"n_epochs": 0}, r"n_epochs \(0\) must be at least 1"),
+            ({"batch_size": 0}, r"batch_size \(0\) must be at least 1"),
+            ({"n_max_examples": 1}, r"n_max_examples \(1\) must be at least 2"),
+            ({"history_window": -1}, r"history_window \(-1\) must be at least 0"),
+        ],
+    )
+    def test_training_invalid_arguments(self, kwargs, match):
+        with pytest.raises(ValueError, match=match):
+            TrainModel("model", "test_data", "optimizer", **kwargs)
+
 
 class TestTemperingStrategies:
     n_temps = 5
@@ -381,7 +394,6 @@ class TestTemperingStrategies:
             log_posterior,
             lambda x, data: jnp.array(0.0),
             n_dims=self.n_dims,
-            n_temps=self.n_temps,
         )
 
         key = jax.random.key(42)
@@ -639,6 +651,21 @@ class TestThinning:
                 thinning=3,
             )
 
+    @pytest.mark.parametrize("cls", [TakeSerialSteps, TakeGroupSteps])
+    @pytest.mark.parametrize("thinning", [0, -1])
+    def test_thinning_below_one(self, cls, thinning):
+        with pytest.raises(
+            ValueError, match=rf"thinning \({thinning}\) must be at least 1"
+        ):
+            cls(
+                "logpdf",
+                "kernel",
+                "sampler_state",
+                ["test_position", "test_log_prob", "test_acceptance"],
+                n_steps=2,
+                thinning=thinning,
+            )
+
     @pytest.mark.parametrize("n_steps,thinning", [(10, 3), (12, 3), (11, 4), (20, 1)])
     def test_thinning_various_combinations(self, n_steps, thinning):
         """Test various n_steps and thinning combinations."""
@@ -839,6 +866,35 @@ class TestAdaptStepSize:
         # Fill acceptance buffer with some data (high acceptance)
         high_acc_data = jnp.ones((self.n_chains, self.n_steps)) * 0.8
         self.local_accs_training.update_buffer(high_acc_data)
+
+    @pytest.mark.parametrize("target", [0.0, 1.0, -0.1, 2.3])
+    def test_target_acceptance_rate_out_of_range(self, target):
+        from flowMC.strategy.adapt_step_size import AdaptStepSize
+
+        with pytest.raises(
+            ValueError,
+            match=rf"target_acceptance_rate \({target}\) must be in \(0, 1\)",
+        ):
+            AdaptStepSize(
+                "local_sampler",
+                "sampler_state",
+                "target_local_accs",
+                target_acceptance_rate=target,
+            )
+
+    def test_negative_acceptance_window(self):
+        from flowMC.strategy.adapt_step_size import AdaptStepSize
+
+        with pytest.raises(
+            ValueError, match=r"acceptance_window \(-1\) must be at least 0"
+        ):
+            AdaptStepSize(
+                "local_sampler",
+                "sampler_state",
+                "target_local_accs",
+                target_acceptance_rate=0.234,
+                acceptance_window=-1,
+            )
 
     def test_adapt_step_size_increases_on_high_acceptance(self):
         """Test that step size increases when acceptance is above target."""

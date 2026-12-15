@@ -66,7 +66,19 @@ class AdaptStepSize(Strategy):
             n_loops_skip: Skip adaptation for the first N calls to allow chains
                 to reach a stable state before adapting (warmup period).
             verbose: Whether to log adaptation information.
+
+        Raises:
+            ValueError: If target_acceptance_rate is not in (0, 1) or
+                acceptance_window is negative.
         """
+        if not 0.0 < target_acceptance_rate < 1.0:
+            raise ValueError(
+                f"target_acceptance_rate ({target_acceptance_rate}) must be in (0, 1)."
+            )
+        if acceptance_window < 0:
+            raise ValueError(
+                f"acceptance_window ({acceptance_window}) must be at least 0."
+            )
         self.kernel_name = kernel_name
         self.state_name = state_name
         self.acceptance_buffer_key = acceptance_buffer_key
