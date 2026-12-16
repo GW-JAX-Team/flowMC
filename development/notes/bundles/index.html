@@ -2615,6 +2615,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/flowMC/strategy/adapt_temperatures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  adapt_temperatures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/flowMC/strategy/base/" class="md-nav__link">
         
   
@@ -3292,7 +3319,7 @@ It requires a differentiable <code>logpdf</code> and benefits from a good <code>
 <hr />
 <h2 id="rqspline_hmc_pt_bundle">RQSpline_HMC_PT_Bundle<a class="headerlink" href="#rqspline_hmc_pt_bundle" title="Permanent link">¤</a></h2>
 <p>Extends <code>RQSpline_HMC_Bundle</code> with parallel tempering.
-The constructor accepts all <code>RQSpline_HMC_Bundle</code> parameters plus the parallel tempering parameters (<code>logprior</code>, <code>n_temperatures</code>, <code>max_temperature</code>, <code>n_tempered_steps</code>).</p>
+The constructor accepts all <code>RQSpline_HMC_Bundle</code> parameters plus the parallel tempering parameters (<code>logprior</code>, <code>n_temperatures</code>, <code>max_temperature</code>, <code>n_tempered_steps</code>, <code>adapt_temperatures</code>).</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.resource_strategy_bundle.RQSpline_HMC_PT</span><span class="w"> </span><span class="kn">import</span> <span class="n">RQSpline_HMC_PT_Bundle</span>
 </code></pre></div>
 <hr />
@@ -3329,7 +3356,7 @@ The optimal acceptance rate for a Gaussian random walk is ~23%.</p>
 <li>(Optional) Adapt the local step size</li>
 <li>Run <code>n_global_steps</code> NF proposal steps per chain</li>
 <li>Train the normalizing flow for <code>n_epochs</code> on accumulated samples</li>
-<li>(PT bundles) Attempt parallel-tempering swaps at the start of each loop</li>
+<li>(PT bundles) Attempt parallel-tempering swaps at the start of each loop, then (optional) adapt the temperature ladder</li>
 </ol>
 <p><strong>Production phase</strong> (<code>n_production_loops</code> iterations):</p>
 <ol>

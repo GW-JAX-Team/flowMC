@@ -1818,6 +1818,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#adapt_temperatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        adapt_temperatures
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3152,6 +3163,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../api/flowMC/strategy/adapt_temperatures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  adapt_temperatures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../api/flowMC/strategy/base/" class="md-nav__link">
         
   
@@ -4213,6 +4251,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#adapt_temperatures" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        adapt_temperatures
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4552,6 +4601,11 @@ Click any parameter name to jump to its description.</p>
 <td><code>-1</code></td>
 <td>Swap attempts per loop</td>
 </tr>
+<tr>
+<td><a href="#adapt_temperatures"><code>adapt_temperatures</code></a></td>
+<td><code>True</code></td>
+<td>Adapt the temperature ladder during training</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -4735,13 +4789,17 @@ Chains at higher temperatures explore the prior more freely and occasionally swa
 <h3 id="max_temperature">max_temperature<a class="headerlink" href="#max_temperature" title="Permanent link">¤</a></h3>
 <p>Highest temperature in the ladder.
 Default <code>5.0</code>.
-Must be at least 1.
-The temperatures are spaced linearly between 1 and <code>max_temperature</code>.
+Must be finite and at least 1.
+The temperatures start spaced linearly between 1 and <code>max_temperature</code>.
+With <a href="#adapt_temperatures"><code>adapt_temperatures</code></a>, the intermediate temperatures are adapted during training and the highest stays at <code>max_temperature</code>.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.</p>
 <h3 id="n_tempered_steps">n_tempered_steps<a class="headerlink" href="#n_tempered_steps" title="Permanent link">¤</a></h3>
 <p>Number of parallel-tempering swap attempts per loop.
 Default <code>-1</code>, which is interpreted as equal to <code>n_local_steps</code>.
 Reduce this to save computation if swap acceptance is low.</p>
+<h3 id="adapt_temperatures">adapt_temperatures<a class="headerlink" href="#adapt_temperatures" title="Permanent link">¤</a></h3>
+<p>Default <code>True</code>.
+During training, the intermediate temperatures move toward equal swap acceptance between neighbouring levels, with the lowest at 1 and the highest at <code>max_temperature</code>, and the ladder stays fixed during production.</p>
 
 
 

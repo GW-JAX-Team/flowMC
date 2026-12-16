@@ -2488,6 +2488,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../adapt_temperatures/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  adapt_temperatures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../base/" class="md-nav__link">
         
   
@@ -3165,12 +3192,12 @@ used for other purposes such as diagnostics or training.</p>
               <td><code><a class="autorefs autorefs-internal" title="__call__(rng_key: Key[Array, &#x27;&#x27;], resources: dict[str, Resource], initial_position: Float[Array, &#x27;n_chains n_dims&#x27;], data: dict) -&gt; tuple[Key[Array, &#x27;&#x27;], dict[str, Resource], Float[Array, &#x27;n_chains n_dim&#x27;]] (flowMC.strategy.parallel_tempering.ParallelTempering.__call__)" href="./#flowMC.strategy.parallel_tempering.ParallelTempering.__call__">__call__</a></code></td>
               <td>
                 <div class="doc-md-description">
-                  <p>Resources must contain:</p>
+                  <p>Take local steps, exchange samples, and store hot positions and swap flags.</p>
                 </div>
               </td>
             </tr>
             <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="__init__(n_steps: int, tempered_logpdf_name: str, kernel_name: str, tempered_buffer_names: list[str], state_name: str, verbose: bool = False) -&gt; None (flowMC.strategy.parallel_tempering.ParallelTempering.__init__)" href="./#flowMC.strategy.parallel_tempering.ParallelTempering.__init__">__init__</a></code></td>
+              <td><code><a class="autorefs autorefs-internal" title="__init__(n_steps: int, tempered_logpdf_name: str, kernel_name: str, tempered_buffer_names: list[str], verbose: bool = False) -&gt; None (flowMC.strategy.parallel_tempering.ParallelTempering.__init__)" href="./#flowMC.strategy.parallel_tempering.ParallelTempering.__init__">__init__</a></code></td>
               <td>
                 <div class="doc-md-description">
                   <p>Args:</p>
@@ -3207,21 +3234,110 @@ used for other purposes such as diagnostics or training.</p>
 
     <div class="doc doc-contents ">
 
+        <p>Take local steps, exchange samples, and store hot positions and swap flags.</p>
 
 
-<details class="resources-must-contain" open>
-  <summary>Resources must contain</summary>
-  <ul>
-<li>TemperedPDF</li>
-<li>Local kernel</li>
-<li>A buffer holding the tempered positions</li>
-<li>A buffer holding the temperatures</li>
-</ul>
-</details>        <p>This strategy has 3 main steps:
-1. Sample from the tempered PDF using the local kernel for n_steps
-2. Exchange the samples between the temperatures
-3. Adapt the temperatures based on the acceptance rate</p>
-<p>TODO: Add way to turn of temperature adaptation to maintain detail balance.</p>
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>rng_key</code>
+            </td>
+            <td>
+                  <code><span title="jaxtyping.Key">Key</span>[<span title="jaxtyping.Array">Array</span>, &#39;&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>JAX PRNG key.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>resources</code>
+            </td>
+            <td>
+                  <code><span title="dict">dict</span>[<span title="str">str</span>, <a class="autorefs autorefs-internal" title="Resource (flowMC.resource.base.Resource)" href="../../resource/base/#flowMC.resource.base.Resource">Resource</a>]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Tempered PDF, local kernel, and buffers for the hot positions,
+temperatures, and swap acceptance flags.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>initial_position</code>
+            </td>
+            <td>
+                  <code><span title="jaxtyping.Float">Float</span>[<span title="jaxtyping.Array">Array</span>, &#39;n_chains n_dims&#39;]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Current positions of the cold chains.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>data</code>
+            </td>
+            <td>
+                  <code><span title="dict">dict</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Additional data passed to the tempered PDF.</p>
+              </div>
+            </td>
+            <td>
+                <em>required</em>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="tuple">tuple</span>[<span title="jaxtyping.Key">Key</span>[<span title="jaxtyping.Array">Array</span>, &#39;&#39;], <span title="dict">dict</span>[<span title="str">str</span>, <a class="autorefs autorefs-internal" title="Resource (flowMC.resource.base.Resource)" href="../../resource/base/#flowMC.resource.base.Resource">Resource</a>], <span title="jaxtyping.Float">Float</span>[<span title="jaxtyping.Array">Array</span>, &#39;n_chains n_dim&#39;]]</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>Tuple of the updated RNG key, resources, and cold-chain positions.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
 
 
     </div>
@@ -3232,7 +3348,7 @@ used for other purposes such as diagnostics or training.</p>
 
 
 <h3 id="flowMC.strategy.parallel_tempering.ParallelTempering.__init__" class="doc doc-heading">
-            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">n_steps</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">tempered_logpdf_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kernel_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tempered_buffer_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">state_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">n_steps</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">tempered_logpdf_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kernel_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tempered_buffer_names</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span> <span class="n">verbose</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
 
 <a href="#flowMC.strategy.parallel_tempering.ParallelTempering.__init__" class="headerlink" title="Permanent link">¤</a></h3>
 
@@ -3310,25 +3426,9 @@ used for other purposes such as diagnostics or training.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Resource keys for the tempered-position
-buffer and the temperature buffer (in that order).</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>state_name</code>
-            </td>
-            <td>
-                  <code><span title="str">str</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Resource key for the sampler
-<code>flowMC.resource.states.State</code>.</p>
+                <p>Resource keys for the tempered positions
+(n_chains, n_temps - 1, n_dims), temperatures (n_temps,), and
+swap acceptance flags (n_chains, n_temps - 1), in that order.</p>
               </div>
             </td>
             <td>
@@ -3349,6 +3449,29 @@ buffer and the temperature buffer (in that order).</p>
             </td>
             <td>
                   <code>False</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If tempered_buffer_names does not have three entries.</p>
+              </div>
             </td>
           </tr>
       </tbody>
