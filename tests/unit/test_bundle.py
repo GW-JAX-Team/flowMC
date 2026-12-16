@@ -506,7 +506,18 @@ def test_pt_bundle_tempers_only_the_likelihood(bundle_cls):
     "kwargs,match",
     [
         ({"n_temperatures": 1}, r"n_temperatures \(1\) must be at least 2"),
-        ({"max_temperature": 0.5}, r"max_temperature \(0.5\) must be at least 1"),
+        (
+            {"max_temperature": 0.5},
+            r"max_temperature \(0\.5\) must be finite and at least 1\.",
+        ),
+        (
+            {"max_temperature": float("nan")},
+            r"max_temperature \(nan\) must be finite and at least 1\.",
+        ),
+        (
+            {"max_temperature": float("inf")},
+            r"max_temperature \(inf\) must be finite and at least 1\.",
+        ),
     ],
 )
 def test_pt_bundle_invalid_temperatures(bundle_cls, kwargs, match):

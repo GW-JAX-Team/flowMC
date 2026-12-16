@@ -363,7 +363,7 @@ Chains at higher temperatures explore the prior more freely and occasionally swa
 
 Highest temperature in the ladder.
 Default `5.0`.
-Must be at least 1.
+Must be finite and at least 1.
 The temperatures are spaced linearly between 1 and `max_temperature`.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.
 

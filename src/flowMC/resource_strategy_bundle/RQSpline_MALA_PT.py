@@ -165,8 +165,10 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
             )
         if n_temperatures < 2:
             raise ValueError(f"n_temperatures ({n_temperatures}) must be at least 2.")
-        if max_temperature < 1:
-            raise ValueError(f"max_temperature ({max_temperature}) must be at least 1.")
+        if not 1 <= max_temperature < float("inf"):
+            raise ValueError(
+                f"max_temperature ({max_temperature}) must be finite and at least 1."
+            )
 
         n_training_steps = (
             n_local_steps // local_thinning * n_training_loops
