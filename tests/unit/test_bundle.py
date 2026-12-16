@@ -502,6 +502,41 @@ def test_pt_bundle_tempers_only_the_likelihood(bundle_cls):
     "bundle_cls",
     [RQSpline_MALA_PT_Bundle, RQSpline_HMC_PT_Bundle, RQSpline_GRW_PT_Bundle],
 )
+def test_pt_bundle_adapts_temperatures_during_training(bundle_cls):
+    n_training_loops = 2
+    kwargs = {
+        "rng_key": jax.random.key(0),
+        "n_chains": 2,
+        "n_dims": 3,
+        "logpdf": logpdf,
+        "n_local_steps": 10,
+        "n_global_steps": 5,
+        "n_training_loops": n_training_loops,
+        "n_production_loops": 1,
+        "n_epochs": 3,
+    }
+    bundle = bundle_cls(**kwargs)
+    order = bundle.strategy_order
+    adaptation_indices = [
+        i for i, name in enumerate(order) if name == "adapt_temperatures"
+    ]
+
+    assert len(adaptation_indices) == n_training_loops
+    production_start = order.index("update_state")
+    for i in adaptation_indices:
+        assert 0 < i < production_start
+        assert order[i - 1] == "parallel_tempering"
+    assert "swap_acceptances" in bundle.resources
+
+    bundle = bundle_cls(**kwargs, adapt_temperatures=False)
+    assert "adapt_temperatures" not in bundle.strategy_order
+    assert "swap_acceptances" in bundle.resources
+
+
+@pytest.mark.parametrize(
+    "bundle_cls",
+    [RQSpline_MALA_PT_Bundle, RQSpline_HMC_PT_Bundle, RQSpline_GRW_PT_Bundle],
+)
 @pytest.mark.parametrize(
     "kwargs,match",
     [

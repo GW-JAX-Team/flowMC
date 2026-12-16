@@ -123,7 +123,7 @@ The local step size targets an acceptance rate of ~65%.
 ## RQSpline_HMC_PT_Bundle
 
 Extends `RQSpline_HMC_Bundle` with parallel tempering.
-The constructor accepts all `RQSpline_HMC_Bundle` parameters plus the parallel tempering parameters (`logprior`, `n_temperatures`, `max_temperature`, `n_tempered_steps`).
+The constructor accepts all `RQSpline_HMC_Bundle` parameters plus the parallel tempering parameters (`logprior`, `n_temperatures`, `max_temperature`, `n_tempered_steps`, `adapt_temperatures`).
 
 ```python
 from flowMC.resource_strategy_bundle.RQSpline_HMC_PT import RQSpline_HMC_PT_Bundle
@@ -176,7 +176,7 @@ Every bundle organises sampling into a **training phase** followed by a **produc
 2. (Optional) Adapt the local step size
 3. Run `n_global_steps` NF proposal steps per chain
 4. Train the normalizing flow for `n_epochs` on accumulated samples
-5. (PT bundles) Attempt parallel-tempering swaps at the start of each loop
+5. (PT bundles) Attempt parallel-tempering swaps at the start of each loop, then (optional) adapt the temperature ladder
 
 **Production phase** (`n_production_loops` iterations):
 

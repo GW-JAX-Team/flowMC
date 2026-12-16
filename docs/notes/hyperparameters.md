@@ -90,6 +90,7 @@ Click any parameter name to jump to its description.
 | [`n_temperatures`](#n_temperatures) | `5` | Number of temperature levels |
 | [`max_temperature`](#max_temperature) | `5.0` | Highest temperature |
 | [`n_tempered_steps`](#n_tempered_steps) | `-1` | Swap attempts per loop |
+| [`adapt_temperatures`](#adapt_temperatures) | `True` | Adapt the temperature ladder during training |
 
 ---
 
@@ -364,7 +365,8 @@ Chains at higher temperatures explore the prior more freely and occasionally swa
 Highest temperature in the ladder.
 Default `5.0`.
 Must be finite and at least 1.
-The temperatures are spaced linearly between 1 and `max_temperature`.
+The temperatures start spaced linearly between 1 and `max_temperature`.
+With [`adapt_temperatures`](#adapt_temperatures), the intermediate temperatures are adapted during training and the highest stays at `max_temperature`.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.
 
 ### n_tempered_steps
@@ -372,3 +374,8 @@ A larger value allows more prior-like exploration but reduces the swap acceptanc
 Number of parallel-tempering swap attempts per loop.
 Default `-1`, which is interpreted as equal to `n_local_steps`.
 Reduce this to save computation if swap acceptance is low.
+
+### adapt_temperatures
+
+Default `True`.
+During training, the intermediate temperatures move toward equal swap acceptance between neighbouring levels, with the lowest at 1 and the highest at `max_temperature`, and the ladder stays fixed during production.

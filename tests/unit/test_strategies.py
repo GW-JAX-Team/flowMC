@@ -16,6 +16,7 @@ from flowMC.resource.logPDF import LogPDF, TemperedPDF
 from flowMC.resource.model.nf_model.rqSpline import MaskedCouplingRQSpline
 from flowMC.resource.optimizer import Optimizer
 from flowMC.resource.states import State
+from flowMC.strategy.adapt_temperatures import AdaptTemperatures
 from flowMC.strategy.optimization import AdamOptimization
 from flowMC.strategy.parallel_tempering import ParallelTempering
 
@@ -411,14 +412,8 @@ class TestTemperingStrategies:
         temperatures = Buffer("temperatures", (self.n_temps,), 0)
         temperatures.update_buffer(jnp.arange(self.n_temps) + 1.0)
 
-        sampler_state = State(
-            {
-                "target_positions": "tempered_positions",
-                "target_log_prob": "logpdf",
-                "target_temperatures": "temperatures",
-                "training": False,
-            },
-            name="sampler_state",
+        swap_acceptances = Buffer(
+            "swap_acceptances", (self.n_chains, self.n_temps - 1), 0
         )
 
         resources = {
@@ -426,15 +421,18 @@ class TestTemperingStrategies:
             "MALA": mala,
             "tempered_positions": tempered_positions,
             "temperatures": temperatures,
-            "sampler_state": sampler_state,
+            "swap_acceptances": swap_acceptances,
         }
 
         parallel_tempering_strat = ParallelTempering(
             n_steps=self.n_steps,
             tempered_logpdf_name="logpdf",
             kernel_name="MALA",
-            tempered_buffer_names=["tempered_positions", "temperatures"],
-            state_name="sampler_state",
+            tempered_buffer_names=[
+                "tempered_positions",
+                "temperatures",
+                "swap_acceptances",
+            ],
         )
 
         return key, resources, parallel_tempering_strat, initial_position
@@ -541,16 +539,240 @@ class TestTemperingStrategies:
             {"data": jnp.arange(self.n_dims)},
         )
 
-    def test_adapt_temperatures(self):
-        _key, _resources, parallel_tempering_strat, _initial_position = (
-            self.initialize()
+    @pytest.mark.parametrize("n_chains", [2, 3, 4, 100])
+    def test_adapt_temperature_keeps_ends_and_order(self, n_chains):
+        strategy = AdaptTemperatures("temperatures", "swap_acceptances")
+        adapt = jax.jit(strategy._adapt_temperature)
+        temperatures = jnp.linspace(1.0, 10.0, self.n_temps)
+        shape = (n_chains, self.n_temps - 1)
+        no_swaps = jnp.zeros(shape, dtype=bool)
+        acceptances = [~no_swaps, no_swaps, no_swaps.at[:, 0].set(True)]
+        acceptances.extend(
+            jax.random.bernoulli(jax.random.key(seed), shape=shape) for seed in range(3)
         )
-        temperatures = jnp.arange(self.n_temps) * 0.3 + 1
-        parallel_tempering_strat._adapt_temperature(
-            temperatures,
-            jnp.ones((self.n_chains, self.n_temps)),
+
+        for n_adaptations in (0, 5, 1000):
+            for do_accept in acceptances:
+                out = adapt(
+                    temperatures,
+                    do_accept.astype(temperatures.dtype),
+                    jnp.asarray(n_adaptations),
+                )
+                assert out[0] == 1.0 and out[-1] == 10.0
+                assert jnp.all(jnp.diff(out) > 0)
+                assert jnp.all((out >= 1.0) & (out <= 10.0))
+
+    @pytest.mark.parametrize("n_chains", [2, 3, 4])
+    def test_adapt_temperature_no_collapse_few_chains(self, n_chains):
+        strategy = AdaptTemperatures("temperatures", "swap_acceptances")
+        adapt = jax.jit(strategy._adapt_temperature)
+        temperatures = jnp.linspace(1.0, 10.0, self.n_temps)
+        key = jax.random.key(42)
+        for n_adaptations in range(200):
+            key, subkey = jax.random.split(key)
+            probabilities = jnp.exp(-jnp.diff(temperatures) / 2)
+            do_accept = jax.random.bernoulli(
+                subkey, probabilities, shape=(n_chains, self.n_temps - 1)
+            )
+            temperatures = adapt(
+                temperatures,
+                do_accept.astype(temperatures.dtype),
+                jnp.asarray(n_adaptations),
+            )
+            assert temperatures[0] == 1.0 and temperatures[-1] == 10.0
+            assert jnp.min(jnp.diff(temperatures)) >= 1e-3 * (10.0 - 1.0), n_adaptations
+
+    def test_adapt_temperature_max_one(self):
+        strategy = AdaptTemperatures("temperatures", "swap_acceptances")
+        temperatures = jnp.ones(self.n_temps)
+        do_accept = jnp.array([[1.0, 0.0, 1.0, 0.0]])
+        out = strategy._adapt_temperature(temperatures, do_accept, jnp.asarray(0))
+        assert jnp.array_equal(out, temperatures)
+        assert jnp.all(jnp.isfinite(out))
+
+    def _initialize_bimodal_tempering(self):
+        def log_likelihood(x, _):
+            return jnp.logaddexp(
+                -0.5 * jnp.sum(((x - 3.0) / 0.5) ** 2),
+                -0.5 * jnp.sum(((x + 3.0) / 0.5) ** 2),
+            )
+
+        def log_prior(x, _):
+            return -0.5 * jnp.sum((x / 5.0) ** 2)
+
+        n_chains = 200
+        ladder = jnp.linspace(1.0, 10.0, self.n_temps)
+        key, mode_key, noise_key = jax.random.split(jax.random.key(42), 3)
+        modes = jax.random.bernoulli(mode_key, shape=(n_chains, self.n_temps, 1))
+        noise = jax.random.normal(noise_key, shape=(n_chains, self.n_temps, 2))
+        positions = (
+            jnp.where(modes, 3.0, -3.0) + 0.5 * jnp.sqrt(ladder[:, None]) * noise
         )
-        assert temperatures.shape == (self.n_temps,)
+        tempered_positions = Buffer("tempered_positions", positions[:, 1:].shape, 0)
+        temperatures = Buffer("temperatures", ladder.shape, 0)
+        swap_acceptances = Buffer("swap_acceptances", (n_chains, self.n_temps - 1), 0)
+        tempered_positions.update_buffer(positions[:, 1:])
+        temperatures.update_buffer(ladder)
+
+        resources = {
+            "logpdf": TemperedPDF(log_likelihood, log_prior, n_dims=2),
+            "kernel": GaussianRandomWalk(0.5),
+            "tempered_positions": tempered_positions,
+            "temperatures": temperatures,
+            "swap_acceptances": swap_acceptances,
+        }
+        strategy = ParallelTempering(
+            n_steps=5,
+            tempered_logpdf_name="logpdf",
+            kernel_name="kernel",
+            tempered_buffer_names=[
+                "tempered_positions",
+                "temperatures",
+                "swap_acceptances",
+            ],
+        )
+        return key, resources, strategy, positions[:, 0]
+
+    def test_adapt_temperature_equalises_acceptance(self):
+        key, resources, strategy, cold_positions = self._initialize_bimodal_tempering()
+        adapt_temperatures = AdaptTemperatures("temperatures", "swap_acceptances")
+        kernel = resources["kernel"]
+        logpdf = resources["logpdf"]
+        ensemble_step = jax.vmap(
+            strategy._ensemble_step, (None, 0, 0, None, None, None)
+        )
+        exchange = jax.vmap(strategy._exchange, (0, 0, None, None, None))
+
+        @jax.jit
+        def fixed_ladder_step(key, positions, temperatures):
+            key, local_key, swap_key = jax.random.split(key, 3)
+            local_keys = jax.random.split(local_key, positions.shape[0])
+            swap_keys = jax.random.split(swap_key, positions.shape[0])
+            positions, _, _ = ensemble_step(
+                kernel, local_keys, positions, logpdf, temperatures, {}
+            )
+            positions, _, do_accept = exchange(
+                swap_keys, positions, logpdf, temperatures, {}
+            )
+            return key, positions, do_accept
+
+        def measure_spread(key, resources, cold_positions):
+            hot_positions = resources["tempered_positions"].data
+            positions = jnp.concatenate(
+                [cold_positions[:, None, :], hot_positions], axis=1
+            )
+            temperatures = resources["temperatures"].data
+            acceptances = []
+            for _ in range(20):
+                key, positions, do_accept = fixed_ladder_step(
+                    key, positions, temperatures
+                )
+                acceptances.append(do_accept)
+            rates = jnp.stack(acceptances).mean(axis=(0, 1))
+            return key, positions, jnp.ptp(rates)
+
+        key, positions, spread_before = measure_spread(key, resources, cold_positions)
+        resources["tempered_positions"].update_buffer(positions[:, 1:])
+        cold_positions = positions[:, 0]
+        for _ in range(30):
+            key, resources, cold_positions = strategy(
+                key, resources, cold_positions, {}
+            )
+            key, resources, cold_positions = adapt_temperatures(
+                key, resources, cold_positions, {}
+            )
+        _, _, spread_after = measure_spread(key, resources, cold_positions)
+        assert spread_after < 0.5 * spread_before, (spread_before, spread_after)
+
+    def test_parallel_tempering_stores_hot_positions(self):
+        key, resources, strategy, positions = self.initialize()
+        hot_positions = resources["tempered_positions"].data
+        temperatures = resources["temperatures"].data
+
+        _, resources, _ = strategy(
+            key, resources, positions, {"data": jnp.arange(self.n_dims)}
+        )
+
+        assert not jnp.array_equal(resources["tempered_positions"].data, hot_positions)
+        assert jnp.array_equal(resources["temperatures"].data, temperatures)
+        swap_acceptances = resources["swap_acceptances"].data
+        assert swap_acceptances.shape == (self.n_chains, self.n_temps - 1)
+        assert jnp.all((swap_acceptances == 0) | (swap_acceptances == 1))
+
+    def test_adapt_temperatures_strategy(self):
+        key, resources, _, positions = self.initialize()
+        temperatures = resources["temperatures"].data
+        swap_acceptances = resources["swap_acceptances"]
+        swap_acceptances.update_buffer(
+            jnp.zeros_like(swap_acceptances.data).at[:, 0].set(1)
+        )
+        strategy = AdaptTemperatures("temperatures", "swap_acceptances")
+
+        assert strategy._call_count == 0
+        for call_count in (1, 2):
+            key, resources, returned_positions = strategy(key, resources, positions, {})
+            updated_temperatures = resources["temperatures"].data
+            assert not jnp.array_equal(updated_temperatures, temperatures)
+            assert updated_temperatures[0] == temperatures[0]
+            assert updated_temperatures[-1] == temperatures[-1]
+            assert strategy._call_count == call_count
+            assert jnp.array_equal(returned_positions, positions)
+            temperatures = updated_temperatures
+
+    @pytest.mark.parametrize("value", [0.0, -1.0, float("nan"), float("inf")])
+    def test_adapt_temperatures_invalid_rate(self, value):
+        with pytest.raises(ValueError, match=r"adaptation_rate \(.*\) must be finite"):
+            AdaptTemperatures("temperatures", "swap_acceptances", adaptation_rate=value)
+
+    @pytest.mark.parametrize("value", [0, -1, 10.0])
+    def test_adapt_temperatures_invalid_lag(self, value):
+        with pytest.raises(
+            ValueError, match=r"adaptation_lag \(.*\) must be a positive"
+        ):
+            AdaptTemperatures("temperatures", "swap_acceptances", adaptation_lag=value)
+
+    def test_adapt_temperature_matches_formula(self):
+        strategy = AdaptTemperatures(
+            "temperatures", "swap_acceptances", adaptation_rate=2.0, adaptation_lag=10
+        )
+        temperatures = jnp.linspace(1.0, 10.0, self.n_temps)
+        acceptance_rate = jnp.array([0.2, 0.4, 0.6, 0.8])
+        swap_acceptance = jnp.tile(acceptance_rate, (self.n_chains, 1))
+        for n_adaptations, rate in ((0, 2.0), (10, 1.0)):
+            out = strategy._adapt_temperature(
+                temperatures, swap_acceptance, jnp.asarray(n_adaptations)
+            )
+            log_ratio = jnp.log(jnp.diff(out) / jnp.diff(temperatures))
+            expected = rate * acceptance_rate
+            assert jnp.allclose(
+                log_ratio - log_ratio[0], expected - expected[0], atol=1e-5
+            )
+            assert jnp.isclose(jnp.sum(jnp.diff(out)), 9.0)
+
+    def test_parallel_tempering_needs_three_buffers(self):
+        with pytest.raises(ValueError, match="must have three entries"):
+            ParallelTempering(
+                n_steps=1,
+                tempered_logpdf_name="logpdf",
+                kernel_name="MALA",
+                tempered_buffer_names=["tempered_positions", "temperatures"],
+            )
+
+    def test_adapt_temperatures_smaller_rate_moves_less(self):
+        temperatures = jnp.linspace(1.0, 10.0, self.n_temps)
+        swap_acceptance = jnp.zeros((self.n_chains, self.n_temps - 1)).at[:, 0].set(1.0)
+        moves = [
+            jnp.max(
+                jnp.abs(
+                    AdaptTemperatures(
+                        "temperatures", "swap_acceptances", adaptation_rate=rate
+                    )._adapt_temperature(temperatures, swap_acceptance, jnp.asarray(0))
+                    - temperatures
+                )
+            )
+            for rate in (0.5, 2.0)
+        ]
+        assert 0 < moves[0] < moves[1]
 
     def test_parallel_tempering(self):
         key, resources, parallel_tempering_strat, initial_position = self.initialize()
