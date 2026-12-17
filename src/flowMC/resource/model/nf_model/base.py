@@ -322,6 +322,3 @@ class NFModel(eqx.Module, Resource):
             lambda x: x.astype(precision_format), dynamic_model
         )
         return eqx.combine(dynamic_model, static_model)
-
-    save_resource = save_model
-    load_resource = load_model

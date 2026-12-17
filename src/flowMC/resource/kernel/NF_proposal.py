@@ -164,11 +164,3 @@ class NFProposal(ProposalBase):
     def print_parameters(self):
         # TODO: Implement this
         raise NotImplementedError
-
-    def save_resource(self, path):
-        # TODO: Implement this
-        raise NotImplementedError
-
-    def load_resource(self, path):
-        # TODO: Implement this
-        raise NotImplementedError

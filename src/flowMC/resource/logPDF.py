@@ -71,12 +71,6 @@ class LogPDF(Resource):
         for var in self.variables:
             logger.debug(f"{var.name} {var.continuous}")
 
-    def save_resource(self, path):
-        raise NotImplementedError
-
-    def load_resource(self, path):
-        raise NotImplementedError
-
     def tree_flatten(self) -> tuple[tuple[()], tuple[object, ...]]:
         children = ()
         aux_data = (self.log_pdf, self.variables)

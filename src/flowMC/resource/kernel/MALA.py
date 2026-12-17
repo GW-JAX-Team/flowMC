@@ -196,9 +196,3 @@ class MALA(ProposalBase):
     def print_parameters(self):
         logger.debug("MALA parameters:")
         logger.debug(f"  - step_size: {self.step_size}")
-
-    def save_resource(self, path):
-        raise NotImplementedError
-
-    def load_resource(self, path):
-        raise NotImplementedError

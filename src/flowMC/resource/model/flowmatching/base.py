@@ -329,9 +329,6 @@ class FlowMatchingModel(eqx.Module, Resource):
 
         return rng, best_model, best_state, loss_values
 
-    save_resource = save_model
-    load_resource = load_model
-
     def print_parameters(self):
         raise NotImplementedError(
             "print_parameters is not implemented for FlowMatchingModel"

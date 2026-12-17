@@ -259,9 +259,3 @@ class HMC(ProposalBase):
         logger.debug(f"  - step_size: {self.step_size}")
         logger.debug(f"  - n_leapfrog: {self.n_leapfrog}")
         logger.debug(f"  - condition_matrix: {self.condition_matrix}")
-
-    def save_resource(self, path):
-        raise NotImplementedError
-
-    def load_resource(self, path):
-        raise NotImplementedError

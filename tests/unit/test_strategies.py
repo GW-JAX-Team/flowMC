@@ -47,12 +47,6 @@ class CounterKernel(ProposalBase):
     def print_parameters(self):
         pass
 
-    def save_resource(self, path):
-        pass
-
-    def load_resource(self, path):
-        return self
-
 
 class TestOptimizationStrategies:
     n_dim = 2
