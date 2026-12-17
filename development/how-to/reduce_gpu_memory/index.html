@@ -1034,6 +1034,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#where-the-memory-goes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the memory goes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lower-the-nf-proposal-batch-size" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2964,6 +2975,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#where-the-memory-goes" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the memory goes
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lower-the-nf-proposal-batch-size" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3006,19 +3028,22 @@
 
 
 <h1 id="reduce-gpu-memory-use">Reduce GPU Memory Use<a class="headerlink" href="#reduce-gpu-memory-use" title="Permanent link">¤</a></h1>
-<p>If a run fails because the GPU is out of memory, shrink how much work runs simultaneously.
-flowMC has two independent memory bottlenecks, so there are two settings to lower.
-Both are bundle arguments (e.g. to <code>RQSpline_MALA_Bundle</code>); see the <a href="../../notes/hyperparameters/">Hyperparameter Reference</a> for details.</p>
+<p>If a run fails because the GPU is out of memory, evaluate <code>logpdf</code> at fewer points at once.
+Two bundle arguments (e.g. of <code>RQSpline_MALA_Bundle</code>) control this; see the <a href="../../notes/hyperparameters/">Hyperparameter Reference</a> for details.</p>
+<h2 id="where-the-memory-goes">Where the memory goes<a class="headerlink" href="#where-the-memory-goes" title="Permanent link">¤</a></h2>
+<p>The local steps of a loop run one after another, and each evaluates <code>logpdf</code> at one point per chain, so at <code>n_chains</code> points at once; MALA and HMC also evaluate its gradient there.
+The global steps of a loop evaluate <code>logpdf</code> at all <code>n_global_steps</code> flow proposals of every chain at once, so at <code>n_chains * n_global_steps</code> points, unless <code>n_NFproposal_batch_size</code> is smaller than <code>n_global_steps</code>.
+The global steps therefore usually set the peak, unless the gradient of <code>logpdf</code> is much more expensive than <code>logpdf</code> itself.</p>
 <h2 id="lower-the-nf-proposal-batch-size">Lower the NF proposal batch size<a class="headerlink" href="#lower-the-nf-proposal-batch-size" title="Permanent link">¤</a></h2>
-<p>This is usually the bottleneck, so try it first.
-During each global step the target log-PDF (<code>logpdf</code>) is evaluated at all <code>n_chains * n_global_steps</code> flow proposals at once.
-Reduce <code>n_NFproposal_batch_size</code> (default <code>10000</code>): when <code>n_global_steps</code> exceeds it, the proposals are evaluated in smaller <code>jax.lax.map</code> chunks rather than a single <code>vmap</code>, lowering peak memory.</p>
+<p><code>n_NFproposal_batch_size</code> caps how many proposals per chain the global steps evaluate at once, so they evaluate at most <code>n_chains * n_NFproposal_batch_size</code> points.
+It only has an effect when it is below <code>n_global_steps</code>, and the default <code>10000</code> is usually above it, so set it lower.
+Try this first if the global steps run out of memory: the local steps stay fully parallel.</p>
 <h2 id="batch-the-chains">Batch the chains<a class="headerlink" href="#batch-the-chains" title="Permanent link">¤</a></h2>
-<p>This matters when your <code>logpdf</code> is expensive to evaluate.
-Sometimes the problem is not the <code>n_chains * n_global_steps</code> proposals, but that even a single <code>logpdf</code> evaluation per chain across all <code>n_chains</code> chains will not fit.
-In that case also set <code>chain_batch_size</code> so the local and global steps process chains in sequential sub-batches of that size; smaller values use less memory.
-In the parallel-tempering bundles, the tempering step ignores <code>chain_batch_size</code>: it evaluates <code>logpdf</code> for all chains at every temperature at once.
-Sub-batching only happens when <code>chain_batch_size</code> is less than <code>n_chains</code>; the default <code>0</code> processes all chains in one <code>vmap</code>.</p>
+<p><code>chain_batch_size</code> makes the local and global steps process the chains in sequential sub-batches of that size.
+Each local step then evaluates <code>logpdf</code> at <code>chain_batch_size</code> points at once, and the global steps at <code>chain_batch_size * min(n_global_steps, n_NFproposal_batch_size)</code> points.
+Use it when the local steps run out of memory, where lowering <code>n_NFproposal_batch_size</code> does not help.
+Sub-batching only happens when <code>chain_batch_size</code> is positive and less than <code>n_chains</code>; the default <code>0</code> processes all chains in one <code>vmap</code>.
+In the parallel-tempering bundles, the tempering step ignores <code>chain_batch_size</code>: it evaluates <code>logpdf</code> for all chains at every temperature at once.</p>
 
 
 

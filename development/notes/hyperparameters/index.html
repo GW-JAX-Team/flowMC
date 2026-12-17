@@ -4649,9 +4649,9 @@ Increasing the width or depth improves the flow's capacity to represent complex 
 Default <code>8</code>.
 More bins give a finer piecewise approximation.</p>
 <h3 id="n_nfproposal_batch_size">n_NFproposal_batch_size<a class="headerlink" href="#n_nfproposal_batch_size" title="Permanent link">¤</a></h3>
-<p>Batch size used when running the NF proposal over many steps.
-Default <code>10000</code>.
-When <code>n_global_steps</code> exceeds this value, the flow samples are computed in chunks of this size using <code>jax.lax.map</code> rather than a single <code>vmap</code>, reducing peak memory.</p>
+<p>Number of flow proposals per chain that the global steps evaluate at once.
+Default <code>10000</code>; must be at least 1.
+When <code>n_global_steps</code> exceeds this value, each chain's proposals are evaluated in chunks of this size using <code>jax.lax.map</code> rather than a single <code>vmap</code>, reducing peak memory.</p>
 <hr />
 <h2 id="training-parameters">Training parameters<a class="headerlink" href="#training-parameters" title="Permanent link">¤</a></h2>
 <h3 id="learning_rate">learning_rate<a class="headerlink" href="#learning_rate" title="Permanent link">¤</a></h3>
@@ -4676,8 +4676,8 @@ Reducing this value focuses the flow on the current mode but risks forgetting re
 <hr />
 <h2 id="execution-parameters">Execution parameters<a class="headerlink" href="#execution-parameters" title="Permanent link">¤</a></h2>
 <h3 id="chain_batch_size">chain_batch_size<a class="headerlink" href="#chain_batch_size" title="Permanent link">¤</a></h3>
-<p>If non-zero, splits the <code>vmap</code> over chains into sequential batches of this size.
-Default <code>0</code> (no splitting; all chains are vmapped at once).
+<p>If positive, splits the <code>vmap</code> over chains in the local and global steps into sequential batches of this size.
+Default <code>0</code> (no splitting; all chains are vmapped at once); must not be negative.
 Use this when vmapping over all chains simultaneously exceeds device memory.</p>
 <h3 id="local_thinning">local_thinning<a class="headerlink" href="#local_thinning" title="Permanent link">¤</a></h3>
 <p>Store every <code>local_thinning</code>-th position from the local sampler.
