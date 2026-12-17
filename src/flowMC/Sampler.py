@@ -523,13 +523,3 @@ class Sampler:
                 jax.config.update("jax_compilation_cache_dir", None)
                 compilation_cache.reset_cache()
             shutil.rmtree(cache_dir, ignore_errors=True)
-
-    # TODO: Implement quick access and summary functions that operates on buffer
-
-    def serialize(self):
-        """Serialize the sampler object."""
-        raise NotImplementedError
-
-    def deserialize(self):
-        """Deserialize the sampler object."""
-        raise NotImplementedError
