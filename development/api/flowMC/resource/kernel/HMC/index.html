@@ -1773,17 +1773,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#flowMC.resource.kernel.HMC.HMC.get_initial_hamiltonian" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        get_initial_hamiltonian
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#flowMC.resource.kernel.HMC.HMC.kernel" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3105,17 +3094,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#flowMC.resource.kernel.HMC.HMC.get_initial_hamiltonian" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        get_initial_hamiltonian
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#flowMC.resource.kernel.HMC.HMC.kernel" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3342,14 +3320,6 @@ target logpdf.</p>
               <td>
                 <div class="doc-md-description">
                   <p>Return the current per-dim effective step profile normalised to geometric mean 1.</p>
-                </div>
-              </td>
-            </tr>
-            <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="get_initial_hamiltonian(potential: Callable[[Float[Array, &#x27; n_dim&#x27;], PyTree], Float[Array, 1]], kinetic: Callable[[Float[Array, &#x27; n_dim&#x27;], Float[Array, &#x27; n_dim&#x27;]], Float[Array, 1]], rng_key: Key[Array, &#x27;&#x27;], position: Float[Array, &#x27; n_dim&#x27;], data: PyTree) (flowMC.resource.kernel.HMC.HMC.get_initial_hamiltonian)" href="./#flowMC.resource.kernel.HMC.HMC.get_initial_hamiltonian">get_initial_hamiltonian</a></code></td>
-              <td>
-                <div class="doc-md-description">
-                  <p>Compute the value of the Hamiltonian from positions with initial momentum</p>
                 </div>
               </td>
             </tr>
@@ -3699,25 +3669,6 @@ adapt_step_size retains control of the global scale.</p>
         <p>Return the current per-dim effective step profile normalised to geometric mean 1.</p>
 <p>The effective step size in dimension i is step_size / sqrt(condition_matrix[i]),
 so the per-dim profile is 1/sqrt(condition_matrix[i]) normalised to geomean 1.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="flowMC.resource.kernel.HMC.HMC.get_initial_hamiltonian" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_initial_hamiltonian</span><span class="p">(</span><span class="n">potential</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">],</span> <span class="n">PyTree</span><span class="p">],</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">kinetic</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">],</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">]],</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="mi">1</span><span class="p">]],</span> <span class="n">rng_key</span><span class="p">:</span> <span class="n">Key</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">''</span><span class="p">],</span> <span class="n">position</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s1">' n_dim'</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="n">PyTree</span><span class="p">)</span></code>
-
-<a href="#flowMC.resource.kernel.HMC.HMC.get_initial_hamiltonian" class="headerlink" title="Permanent link">¤</a></h3>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Compute the value of the Hamiltonian from positions with initial momentum
-draw at random from the standard normal distribution.</p>
 
 
     </div>

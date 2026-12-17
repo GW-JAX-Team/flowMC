@@ -1630,17 +1630,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#flowMC.resource.buffers.Buffer.get_distribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        get_distribution
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#flowMC.resource.buffers.Buffer.update_buffer" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3081,17 +3070,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#flowMC.resource.buffers.Buffer.get_distribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        get_distribution
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#flowMC.resource.buffers.Buffer.update_buffer" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3268,14 +3246,6 @@
               </td>
             </tr>
             <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="get_distribution(n_bins: int = 100) -&gt; tuple (flowMC.resource.buffers.Buffer.get_distribution)" href="./#flowMC.resource.buffers.Buffer.get_distribution">get_distribution</a></code></td>
-              <td>
-                <div class="doc-md-description">
-                  <p>Compute a histogram of the flattened buffer data.</p>
-                </div>
-              </td>
-            </tr>
-            <tr class="doc-section-item">
               <td><code><a class="autorefs autorefs-internal" title="update_buffer(updates: Array, start: int = 0) -&gt; None (flowMC.resource.buffers.Buffer.update_buffer)" href="./#flowMC.resource.buffers.Buffer.update_buffer">update_buffer</a></code></td>
               <td>
                 <div class="doc-md-description">
@@ -3413,78 +3383,6 @@ Defaults to 0.</p>
             </td>
             <td>
                   <code>0</code>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="flowMC.resource.buffers.Buffer.get_distribution" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">get_distribution</span><span class="p">(</span><span class="n">n_bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span></code>
-
-<a href="#flowMC.resource.buffers.Buffer.get_distribution" class="headerlink" title="Permanent link">¤</a></h3>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Compute a histogram of the flattened buffer data.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>n_bins</code>
-            </td>
-            <td>
-                  <code><span title="int">int</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Number of histogram bins. Defaults to 100.</p>
-              </div>
-            </td>
-            <td>
-                  <code>100</code>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-<th>Name</th>          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-<td><code>tuple</code></td>            <td>
-                  <code><span title="tuple">tuple</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p><code>(counts, bin_edges)</code> as returned by <code>numpy.histogram</code>.</p>
-              </div>
             </td>
           </tr>
       </tbody>
