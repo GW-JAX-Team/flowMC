@@ -488,17 +488,16 @@ class Sampler:
                 rng_key, self.resources, last_step, data
             )
 
-            if not skip_to_production:
-                for resource in self.resources.values():
-                    if isinstance(resource, State) and resource.data.get(
-                        "early_stopped", False
-                    ):
-                        skip_to_production = True
-                        logger.info(
-                            "[Early stop] Early stop triggered — "
-                            "skipping remaining training loops."
-                        )
-                        break
+            for resource in self.resources.values():
+                if isinstance(resource, State) and resource.data.get(
+                    "early_stopped", False
+                ):
+                    skip_to_production = True
+                    logger.info(
+                        "[Early stop] Early stop triggered — "
+                        "skipping remaining training loops."
+                    )
+                    break
 
             if (
                 ckpt_path is not None

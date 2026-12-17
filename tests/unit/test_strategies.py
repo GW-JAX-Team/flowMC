@@ -213,7 +213,6 @@ class TestNFStrategies:
     n_chains = 5
     n_steps = 25
     n_dims = 2
-    n_batch = 5
 
     n_features = n_dims
     hidden_layes: ClassVar[list[int]] = [16, 16]
@@ -344,21 +343,6 @@ class TestNFStrategies:
             initial_position=positions,
             data={"data": jnp.arange(self.n_dims)},
         )
-
-    def test_training_effect(self):
-        Buffer("test_position", (self.n_chains, self.n_steps, self.n_dims), 1)
-        Buffer("test_log_prob", (self.n_chains, self.n_steps), 1)
-        Buffer("test_acceptance", (self.n_chains, self.n_steps), 1)
-
-        model = MaskedCouplingRQSpline(
-            self.n_features,
-            self.n_layers,
-            self.hidden_layes,
-            self.n_bins,
-            jax.random.key(10),
-        )
-
-        NFProposal(model)
 
     @pytest.mark.parametrize(
         "kwargs,match",
@@ -509,12 +493,6 @@ class TestTemperingStrategies:
         key, resources, parallel_tempering_strat, initial_position = self.initialize()
         logpdf = resources["logpdf"]
         temperatures = jnp.arange(self.n_temps) * 0.3 + 1
-        data = {"data": jnp.arange(self.n_dims)}
-        jax.vmap(logpdf.tempered_log_pdf, in_axes=(None, 0, None))(
-            temperatures,
-            initial_position,
-            data,
-        )
         key = jax.random.split(key, self.n_chains)
         initial_position = jnp.concatenate(
             [initial_position[:, None, :], resources["tempered_positions"].data],
@@ -1052,12 +1030,9 @@ class TestAdaptStepSize:
         self.n_dims = 2
         self.n_steps = 100
 
-        # Create buffers for acceptances
+        # Create the acceptance buffer
         self.local_accs_training = Buffer(
             "local_accs_training", (self.n_chains, self.n_steps), 1
-        )
-        self.local_accs_production = Buffer(
-            "local_accs_production", (self.n_chains, self.n_steps), 1
         )
 
         # Create sampler state
