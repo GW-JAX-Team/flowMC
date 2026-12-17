@@ -88,9 +88,6 @@
         <loc>https://gw-jax-team.github.io/flowMC/development/api/flowMC/strategy/check_early_stop/</loc>
       </url>
       <url>
-        <loc>https://gw-jax-team.github.io/flowMC/development/api/flowMC/strategy/importance_sampling/</loc>
-      </url>
-      <url>
         <loc>https://gw-jax-team.github.io/flowMC/development/api/flowMC/strategy/lambda_function/</loc>
       </url>
       <url>
@@ -98,9 +95,6 @@
       </url>
       <url>
         <loc>https://gw-jax-team.github.io/flowMC/development/api/flowMC/strategy/parallel_tempering/</loc>
-      </url>
-      <url>
-        <loc>https://gw-jax-team.github.io/flowMC/development/api/flowMC/strategy/sequential_monte_carlo/</loc>
       </url>
       <url>
         <loc>https://gw-jax-team.github.io/flowMC/development/api/flowMC/strategy/take_steps/</loc>
