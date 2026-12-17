@@ -3193,7 +3193,7 @@ this kernel is suited for use with <code>flowMC.strategy.take_steps.TakeGroupSte
       </thead>
       <tbody>
             <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="__init__(model: NFModel, n_NFproposal_batch_size: int = 100) -&gt; None (flowMC.resource.kernel.NF_proposal.NFProposal.__init__)" href="./#flowMC.resource.kernel.NF_proposal.NFProposal.__init__">__init__</a></code></td>
+              <td><code><a class="autorefs autorefs-internal" title="__init__(model: NFModel, n_NFproposal_batch_size: int = 10000) -&gt; None (flowMC.resource.kernel.NF_proposal.NFProposal.__init__)" href="./#flowMC.resource.kernel.NF_proposal.NFProposal.__init__">__init__</a></code></td>
               <td>
                 <div class="doc-md-description">
                   <p>Args:</p>
@@ -3239,7 +3239,7 @@ this kernel is suited for use with <code>flowMC.strategy.take_steps.TakeGroupSte
 
 
 <h3 id="flowMC.resource.kernel.NF_proposal.NFProposal.__init__" class="doc doc-heading">
-            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">NFModel</span><span class="p">,</span> <span class="n">n_NFproposal_batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
+            <code class="highlight language-python"><span class="fm">__init__</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="n">NFModel</span><span class="p">,</span> <span class="n">n_NFproposal_batch_size</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">10000</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
 
 <a href="#flowMC.resource.kernel.NF_proposal.NFProposal.__init__" class="headerlink" title="Permanent link">¤</a></h3>
 
@@ -3285,11 +3285,34 @@ this kernel is suited for use with <code>flowMC.strategy.take_steps.TakeGroupSte
             <td>
               <div class="doc-md-description">
                 <p>Number of log-prob evaluations per
-<code>jax.lax.map</code> batch. Defaults to 100.</p>
+<code>jax.lax.map</code> batch. Defaults to 10000.</p>
               </div>
             </td>
             <td>
-                  <code>100</code>
+                  <code>10000</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>If <code>n_NFproposal_batch_size</code> is below 1.</p>
+              </div>
             </td>
           </tr>
       </tbody>

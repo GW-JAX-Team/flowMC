@@ -4261,7 +4261,7 @@ buffer resource names for positions, log-probs, and acceptance rates.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If &gt; 1, process chains in sub-batches of this
+                <p>If &gt; 0, process chains in sub-batches of this
 size to reduce peak memory. 0 disables batching. Defaults to 0.</p>
               </div>
             </td>
@@ -4304,7 +4304,8 @@ size to reduce peak memory. 0 disables batching. Defaults to 0.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>If <code>thinning</code> is below 1 or exceeds <code>n_steps</code>.</p>
+                <p>If <code>thinning</code> is below 1 or exceeds <code>n_steps</code>, or
+<code>chain_batch_size</code> is negative.</p>
               </div>
             </td>
           </tr>
