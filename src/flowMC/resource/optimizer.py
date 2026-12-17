@@ -36,9 +36,3 @@ class Optimizer(Resource):
             optax.adamw(learning_rate=learning_rate, b1=momentum),
         )
         self.optim_state = self.optim.init(eqx.filter(model, eqx.is_inexact_array))
-
-    def __call__(self, params, grads):
-        raise NotImplementedError
-
-    def print_parameters(self):
-        raise NotImplementedError

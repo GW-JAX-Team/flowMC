@@ -44,9 +44,6 @@ class CounterKernel(ProposalBase):
             return steps, log_probs, steps[:, 0] % 2 == 0
         return position + 1, log_prob, (position[0] + 1) % 2 == 0
 
-    def print_parameters(self):
-        pass
-
 
 class TestOptimizationStrategies:
     n_dim = 2

@@ -328,8 +328,3 @@ class FlowMatchingModel(eqx.Module, Resource):
                         pbar.set_description(f"Training NF, current loss: {value:.3f}")
 
         return rng, best_model, best_state, loss_values
-
-    def print_parameters(self):
-        raise NotImplementedError(
-            "print_parameters is not implemented for FlowMatchingModel"
-        )

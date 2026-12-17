@@ -160,7 +160,3 @@ class NFProposal(ProposalBase):
             proposed_log_prob = eqx.filter_vmap(self.model.log_prob)(proposal_position)
 
         return proposal_position, proposed_log_prob
-
-    def print_parameters(self):
-        # TODO: Implement this
-        raise NotImplementedError

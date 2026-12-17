@@ -182,11 +182,6 @@ class TestFlowMatchingModel:
         assert jnp.allclose(model2.data_mean, mean)
         assert jnp.allclose(model2.data_cov, cov)
 
-    def test_print_parameters_notimplemented(self, model):
-        model, _key, _n_dim = model
-        with pytest.raises(NotImplementedError):
-            model.print_parameters()
-
     def test_train_step_and_epoch(self, model):
         model, key, n_dim = model
         n_batch = 5

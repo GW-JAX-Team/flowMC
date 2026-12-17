@@ -11,8 +11,3 @@ class Resource(ABC):
     @abstractmethod
     def __init__(self):
         raise NotImplementedError
-
-    @abstractmethod
-    def print_parameters(self) -> None:
-        """Print the tunable parameters of the resource to the debug log."""
-        raise NotImplementedError
