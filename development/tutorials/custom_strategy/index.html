@@ -735,6 +735,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom Sampling Strategy
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -750,6 +767,37 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#using-only-random-walk-gaussian-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Using only random walk Gaussian proposal
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -2881,6 +2929,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -2892,6 +2945,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#using-only-random-walk-gaussian-proposal" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Using only random walk Gaussian proposal
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -2912,22 +2984,24 @@
 
 
 <h1 id="custom-sampling-strategy">Custom Sampling Strategy<a class="headerlink" href="#custom-sampling-strategy" title="Permanent link">¤</a></h1>
-<p>The default strategy of flowMC looks like the following:</p>
+<p>The bundles, such as <code>RQSpline_MALA_Bundle</code>, run the following strategy by default:</p>
 <ol>
 <li>In training phase<ol>
 <li>Sample with local sampler</li>
+<li>Adapt the local sampler step size</li>
 <li>Train normalising flow with the samples</li>
 <li>Sample with global sampler</li>
 </ol>
 </li>
-<li>Freeze the normalising flow</li>
+<li>Freeze the normalising flow and the local sampler step size</li>
 <li>In production phase<ol>
 <li>Sample with local sampler</li>
 <li>Sample with global sampler</li>
 </ol>
 </li>
 </ol>
-<p>One of the major changes introduced in <code>flowMC</code> 0.4.0 is the ability to customize the sampling strategy. In this notebook, we will demonstrate how to build your own sampling strategy to sample a Normal distribution when the initialisation is very off from the true distribution.</p>
+<p>You can also build your own sampling strategy.
+This notebook builds one to sample a normal distribution when the chains start far from it.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.resource.kernel.Gaussian_random_walk</span><span class="w"> </span><span class="kn">import</span> <span class="n">GaussianRandomWalk</span>
@@ -2943,8 +3017,9 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">target_log_prob</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
     <span class="k">return</span> <span class="o">-</span><span class="n">jnp</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">x</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>
 </code></pre></div>
-<h1 id="using-only-random-walk-gaussian-proposal">Using only random walk Gaussian proposal<a class="headerlink" href="#using-only-random-walk-gaussian-proposal" title="Permanent link">¤</a></h1>
-<p>To begin with, let's consider a simple case where we only use random walk Gaussian proposal to sample from the target distribution. We need to initialise the resources, which includes the random walk Gaussian proposal and the buffers we wish to store the relevant information, as well as the strategy which is taking serial steps using the proposal and updating the buffers.</p>
+<h2 id="using-only-random-walk-gaussian-proposal">Using only random walk Gaussian proposal<a class="headerlink" href="#using-only-random-walk-gaussian-proposal" title="Permanent link">¤</a></h2>
+<p>To begin with, let's consider a simple case where we only use random walk Gaussian proposal to sample from the target distribution.
+We need to initialise the resources, which includes the random walk Gaussian proposal and the buffers we wish to store the relevant information, as well as the strategy which is taking serial steps using the proposal and updating the buffers.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Defining hyperparameters</span>
 
 <span class="n">n_chains</span> <span class="o">=</span> <span class="mi">5</span>
@@ -2999,7 +3074,8 @@
     <span class="n">strategy_order</span><span class="o">=</span><span class="p">[</span><span class="s2">"take_serial_step"</span><span class="p">],</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Now let's consider the scenario where the initialisation is very off from the true distribution, so the sampler may spend a lot of time travelling from the tail of the distribution to the most probable set. To do this, instead of initialising with a unit gaussian centred at 0, we initialise with a gaussian that is centred at 100</p>
+<p>Now let's consider the scenario where the initialisation is very off from the true distribution, so the sampler may spend a lot of time travelling from the tail of the distribution to the most probable set.
+To do this, instead of initialising with a unit Gaussian centred at 0, we initialise with a unit Gaussian centred at 100.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="n">rng_key</span><span class="p">,</span> <span class="n">subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">rng_key</span><span class="p">)</span>
@@ -3019,7 +3095,8 @@
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 <p><img alt="png" src="../custom_strategy_files/custom_strategy_5_0.png" /></p>
-<p>We can see the plot shows the samples started from the initialisation of 100, and all of the steps are just random walk toward a Normal distribution centred at 1. This corresponds to a chains that have not "burned in" yet.</p>
+<p>The plot shows the chains starting near 100 and random-walking towards the target, a standard normal centred at 0.
+After 200 steps they are still around 40 to 50, so they have not "burned in" yet.</p>
 <p>Now instead of only running the proposal kernel, we add an optimisation phase before the sampling to move the initialisation closer to the true distribution.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Defining hyperparameters for optimization</span>
 
@@ -3090,7 +3167,9 @@
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 <p><img alt="png" src="../custom_strategy_files/custom_strategy_7_0.png" /></p>
-<p>Now we can see the sampling result is much close to the target distribution. It overshoots a little bit since we chose a fairly large step size for the optimisation phase. One can tune the step size to get a better result.</p>
+<p>Now the samples are much closer to the target distribution.
+The optimisation overshoots a little, so the chains start at negative values down to about -4, because its learning rate, <code>3</code>, is fairly large.
+A smaller learning rate with more optimisation steps gives a better result.</p>
 
 
 
