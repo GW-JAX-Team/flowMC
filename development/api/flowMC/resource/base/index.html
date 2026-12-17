@@ -1570,32 +1570,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#flowMC.resource.base.Resource.load_resource" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        load_resource
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#flowMC.resource.base.Resource.print_parameters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         print_parameters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#flowMC.resource.base.Resource.save_resource" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        save_resource
       </span>
     </span>
   </a>
@@ -3026,32 +3004,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#flowMC.resource.base.Resource.load_resource" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        load_resource
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#flowMC.resource.base.Resource.print_parameters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         print_parameters
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#flowMC.resource.base.Resource.save_resource" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        save_resource
       </span>
     </span>
   </a>
@@ -3152,18 +3108,6 @@ networks.</p>
       </thead>
       <tbody>
             <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="load_resource(path: str) -&gt; Self
-
-  
-      abstractmethod
-   (flowMC.resource.base.Resource.load_resource)" href="./#flowMC.resource.base.Resource.load_resource">load_resource</a></code></td>
-              <td>
-                <div class="doc-md-description">
-                  <p>Load a resource from disk.</p>
-                </div>
-              </td>
-            </tr>
-            <tr class="doc-section-item">
               <td><code><a class="autorefs autorefs-internal" title="print_parameters() -&gt; None
 
   
@@ -3172,18 +3116,6 @@ networks.</p>
               <td>
                 <div class="doc-md-description">
                   <p>Print the tunable parameters of the resource to the debug log.</p>
-                </div>
-              </td>
-            </tr>
-            <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="save_resource(path: str) -&gt; None
-
-  
-      abstractmethod
-   (flowMC.resource.base.Resource.save_resource)" href="./#flowMC.resource.base.Resource.save_resource">save_resource</a></code></td>
-              <td>
-                <div class="doc-md-description">
-                  <p>Save the resource to disk.</p>
                 </div>
               </td>
             </tr>
@@ -3209,82 +3141,6 @@ networks.</p>
 <div class="doc doc-object doc-function">
 
 
-<h3 id="flowMC.resource.base.Resource.load_resource" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">load_resource</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
-  </span>
-
-<a href="#flowMC.resource.base.Resource.load_resource" class="headerlink" title="Permanent link">¤</a></h3>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Load a resource from disk.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>path</code>
-            </td>
-            <td>
-                  <code><span title="str">str</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>File path to load the resource from.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-<th>Name</th>          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-<td><code>Self</code></td>            <td>
-                  <code><span title="typing.Self">Self</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>A new instance populated with the loaded data.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
 <h3 id="flowMC.resource.base.Resource.print_parameters" class="doc doc-heading">
             <code class="highlight language-python"><span class="n">print_parameters</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
 
@@ -3298,59 +3154,6 @@ networks.</p>
     <div class="doc doc-contents ">
 
         <p>Print the tunable parameters of the resource to the debug log.</p>
-
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h3 id="flowMC.resource.base.Resource.save_resource" class="doc doc-heading">
-            <code class="highlight language-python"><span class="n">save_resource</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span></code>
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-abstractmethod"><code>abstractmethod</code></small>
-  </span>
-
-<a href="#flowMC.resource.base.Resource.save_resource" class="headerlink" title="Permanent link">¤</a></h3>
-
-
-    <div class="doc doc-contents ">
-
-        <p>Save the resource to disk.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>path</code>
-            </td>
-            <td>
-                  <code><span title="str">str</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>File path (without extension) to save the resource.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-      </tbody>
-    </table>
 
 
     </div>
