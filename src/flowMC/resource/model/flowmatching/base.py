@@ -320,11 +320,7 @@ class FlowMatchingModel(eqx.Module, Resource):
                 best_loss = loss_values[epoch]
             if verbose:
                 assert isinstance(pbar, tqdm)
-                if num_epochs > 10:
-                    if epoch % int(num_epochs / 10) == 0:
-                        pbar.set_description(f"Training NF, current loss: {value:.3f}")
-                else:
-                    if epoch == num_epochs:
-                        pbar.set_description(f"Training NF, current loss: {value:.3f}")
+                if epoch % max(1, num_epochs // 10) == 0 or epoch == num_epochs - 1:
+                    pbar.set_description(f"Training NF, current loss: {value:.3f}")
 
         return rng, best_model, best_state, loss_values

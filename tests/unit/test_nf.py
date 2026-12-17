@@ -209,6 +209,15 @@ def _assert_same_parameters(model_a, model_b):
         np.testing.assert_allclose(a, b, rtol=1e-5, atol=1e-6)
 
 
+@pytest.mark.parametrize("num_epochs", [3, 20])
+def test_train_shows_the_final_loss(capsys, num_epochs):
+    model, data, optim, state = _training_problem()
+    _, _, _, losses = model.train(
+        jax.random.key(1), data, optim, state, num_epochs, 20, verbose=True
+    )
+    assert f"current loss: {losses[-1]:.3f}" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("batch_size", [20, 100])
 def test_train_jit_matches_train_for_one_epoch(batch_size):
     # batch_size 100 > 60 rows: both train on all rows as one batch.

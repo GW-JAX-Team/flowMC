@@ -182,6 +182,21 @@ class TestFlowMatchingModel:
         assert jnp.allclose(model2.data_mean, mean)
         assert jnp.allclose(model2.data_cov, cov)
 
+    @pytest.mark.parametrize("num_epochs", [3, 20])
+    def test_train_shows_the_final_loss(self, model, capsys, num_epochs):
+        model, key, n_dim = model
+        n_batch = 5
+        key_x0, key_x1, key_t, key_train = jax.random.split(key, 4)
+        x0 = jax.random.normal(key_x0, (n_batch, n_dim))
+        x1 = jax.random.normal(key_x1, (n_batch, n_dim))
+        t = jax.random.uniform(key_t, (n_batch, 1))
+        optim = optax.adam(learning_rate=1e-3)
+        state = optim.init(eqx.filter(model, eqx.is_inexact_array))
+        _, _, _, losses = model.train(
+            key_train, (x0, x1, t), optim, state, num_epochs, n_batch, verbose=True
+        )
+        assert f"current loss: {losses[-1]:.3f}" in capsys.readouterr().err
+
     def test_train_step_and_epoch(self, model):
         model, key, n_dim = model
         n_batch = 5
