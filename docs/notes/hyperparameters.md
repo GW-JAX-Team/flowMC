@@ -236,9 +236,9 @@ More bins give a finer piecewise approximation.
 
 ### n_NFproposal_batch_size
 
-Batch size used when running the NF proposal over many steps.
-Default `10000`.
-When `n_global_steps` exceeds this value, the flow samples are computed in chunks of this size using `jax.lax.map` rather than a single `vmap`, reducing peak memory.
+Number of flow proposals per chain that the global steps evaluate at once.
+Default `10000`; must be at least 1.
+When `n_global_steps` exceeds this value, each chain's proposals are evaluated in chunks of this size using `jax.lax.map` rather than a single `vmap`, reducing peak memory.
 
 ---
 
@@ -277,8 +277,8 @@ Reducing this value focuses the flow on the current mode but risks forgetting re
 
 ### chain_batch_size
 
-If non-zero, splits the `vmap` over chains into sequential batches of this size.
-Default `0` (no splitting; all chains are vmapped at once).
+If positive, splits the `vmap` over chains in the local and global steps into sequential batches of this size.
+Default `0` (no splitting; all chains are vmapped at once); must not be negative.
 Use this when vmapping over all chains simultaneously exceeds device memory.
 
 ### local_thinning
