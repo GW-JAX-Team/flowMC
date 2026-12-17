@@ -4406,7 +4406,7 @@ Click any parameter name to jump to its description.</p>
 </tr>
 <tr>
 <td><a href="#rq_spline_hidden_units"><code>rq_spline_hidden_units</code></a></td>
-<td><code>[32, 32]</code></td>
+<td><code>(32, 32)</code></td>
 <td>Hidden layer widths</td>
 </tr>
 <tr>
@@ -4545,7 +4545,7 @@ Click any parameter name to jump to its description.</p>
 <tr>
 <td><a href="#n_tempered_steps"><code>n_tempered_steps</code></a></td>
 <td><code>-1</code></td>
-<td>Swap attempts per loop</td>
+<td>Local steps per temperature per loop</td>
 </tr>
 <tr>
 <td><a href="#adapt_temperatures"><code>adapt_temperatures</code></a></td>
@@ -4557,7 +4557,7 @@ Click any parameter name to jump to its description.</p>
 <hr />
 <h2 id="required-parameters">Required parameters<a class="headerlink" href="#required-parameters" title="Permanent link">¤</a></h2>
 <h3 id="rng_key">rng_key<a class="headerlink" href="#rng_key" title="Permanent link">¤</a></h3>
-<p>A JAX PRNG key used to initialise all random state inside the bundle (chain positions, model weights, optimizer state).</p>
+<p>A JAX PRNG key used to initialise the normalizing flow weights.</p>
 <h3 id="n_chains">n_chains<a class="headerlink" href="#n_chains" title="Permanent link">¤</a></h3>
 <p>Number of parallel chains.
 The algorithm parallelises all chains simultaneously via <code>vmap</code>, so the performance benefit saturates once the chains fill the available hardware threads.
@@ -4575,13 +4575,13 @@ Together with <code>n_chains</code> this controls how many samples are added to 
 <p>Number of normalizing-flow proposal steps executed per chain in each loop.
 These are independent-MH moves drawn from the current flow, so they are most effective once the flow has been trained for a few loops.</p>
 <h3 id="n_training_loops">n_training_loops<a class="headerlink" href="#n_training_loops" title="Permanent link">¤</a></h3>
-<p>Number of local–global–train cycles to run in the training phase.
+<p>Number of training loops to run.
 During each cycle the local sampler runs, the flow is trained on the accumulated samples, and the global proposer runs.
 Increasing this gives the flow more opportunities to improve, at the cost of a longer warmup.</p>
 <h3 id="n_production_loops">n_production_loops<a class="headerlink" href="#n_production_loops" title="Permanent link">¤</a></h3>
 <p>Number of local–global cycles to run in the production phase.
 The flow is not updated during production, so detailed balance is restored and standard MCMC convergence diagnostics apply.
-All production samples are stored.</p>
+Production samples are stored, thinned by <code>local_thinning</code> and <code>global_thinning</code>.</p>
 <h3 id="n_epochs">n_epochs<a class="headerlink" href="#n_epochs" title="Permanent link">¤</a></h3>
 <p>Number of gradient-descent epochs per training step.
 Higher values improve the flow fit but increase training time per loop.</p>
@@ -4641,8 +4641,8 @@ Proposals in periodic dimensions are automatically wrapped into <code>[lower, up
 Default <code>4</code>.
 More layers increase expressive power at the cost of memory and training time.</p>
 <h3 id="rq_spline_hidden_units">rq_spline_hidden_units<a class="headerlink" href="#rq_spline_hidden_units" title="Permanent link">¤</a></h3>
-<p>List of hidden layer widths for the conditioner MLPs inside each coupling layer.
-Default <code>[32, 32]</code>.
+<p>Hidden layer widths for the conditioner MLPs inside each coupling layer.
+Default <code>(32, 32)</code>.
 Increasing the width or depth improves the flow's capacity to represent complex distributions.</p>
 <h3 id="rq_spline_n_bins">rq_spline_n_bins<a class="headerlink" href="#rq_spline_n_bins" title="Permanent link">¤</a></h3>
 <p>Number of bins for the rational-quadratic spline bijection.
@@ -4740,9 +4740,8 @@ The temperatures start spaced linearly between 1 and <code>max_temperature</code
 With <a href="#adapt_temperatures"><code>adapt_temperatures</code></a>, the intermediate temperatures are adapted during training and the highest stays at <code>max_temperature</code>.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.</p>
 <h3 id="n_tempered_steps">n_tempered_steps<a class="headerlink" href="#n_tempered_steps" title="Permanent link">¤</a></h3>
-<p>Number of parallel-tempering swap attempts per loop.
-Default <code>-1</code>, which is interpreted as equal to <code>n_local_steps</code>.
-Reduce this to save computation if swap acceptance is low.</p>
+<p>Number of local steps taken at every temperature in each loop, before the swap attempts between neighbouring temperatures.
+Default <code>-1</code>, which is interpreted as equal to <code>n_local_steps</code>.</p>
 <h3 id="adapt_temperatures">adapt_temperatures<a class="headerlink" href="#adapt_temperatures" title="Permanent link">¤</a></h3>
 <p>Default <code>True</code>.
 During training, the intermediate temperatures move toward equal swap acceptance between neighbouring levels, with the lowest at 1 and the highest at <code>max_temperature</code>, and the ladder stays fixed during production.</p>

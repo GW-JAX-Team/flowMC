@@ -3298,17 +3298,18 @@ The optimal acceptance rate for a Gaussian random walk is ~23%.</p>
 <p>Every bundle organises sampling into a <strong>training phase</strong> followed by a <strong>production phase</strong>.</p>
 <p><strong>Training phase</strong> (<code>n_training_loops</code> iterations):</p>
 <ol>
+<li>(PT bundles) Take local steps at every temperature and attempt swaps between neighbouring temperatures, then (optional) adapt the temperature ladder</li>
 <li>Run <code>n_local_steps</code> local MCMC steps per chain</li>
 <li>(Optional) Adapt the local step size</li>
-<li>Run <code>n_global_steps</code> NF proposal steps per chain</li>
 <li>Train the normalizing flow for <code>n_epochs</code> on accumulated samples</li>
-<li>(PT bundles) Attempt parallel-tempering swaps at the start of each loop, then (optional) adapt the temperature ladder</li>
+<li>Run <code>n_global_steps</code> NF proposal steps per chain</li>
+<li>(Optional) Check the early-stopping criterion</li>
 </ol>
 <p><strong>Production phase</strong> (<code>n_production_loops</code> iterations):</p>
 <ol>
+<li>(PT bundles) Take local steps at every temperature and attempt swaps, with the temperature ladder fixed</li>
 <li>Run <code>n_local_steps</code> local MCMC steps per chain</li>
 <li>Run <code>n_global_steps</code> NF proposal steps per chain</li>
-<li>(PT bundles) Attempt parallel-tempering swaps at the start of each loop</li>
 </ol>
 <p>The flow is not updated during the production phase, so detailed balance is restored and standard MCMC convergence diagnostics can be applied safely.</p>
 <p>Early stopping can terminate the training phase early once the global acceptance rate has stabilised; see <a href="../hyperparameters/#early_stopping"><code>early_stopping</code></a>.</p>
