@@ -34,13 +34,20 @@ class NFProposal(ProposalBase):
     def __repr__(self):
         return "NF proposal with " + self.model.__repr__()
 
-    def __init__(self, model: NFModel, n_NFproposal_batch_size: int = 100) -> None:
+    def __init__(self, model: NFModel, n_NFproposal_batch_size: int = 10000) -> None:
         """
         Args:
             model (NFModel): Normalizing flow model used to generate proposals.
             n_NFproposal_batch_size (int): Number of log-prob evaluations per
-                ``jax.lax.map`` batch. Defaults to 100.
+                ``jax.lax.map`` batch. Defaults to 10000.
+
+        Raises:
+            ValueError: If ``n_NFproposal_batch_size`` is below 1.
         """
+        if n_NFproposal_batch_size < 1:
+            raise ValueError(
+                f"n_NFproposal_batch_size ({n_NFproposal_batch_size}) must be at least 1."
+            )
         super().__init__()
         self.model = model
         self.n_batch_size = n_NFproposal_batch_size
