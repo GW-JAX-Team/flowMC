@@ -172,17 +172,18 @@ Every bundle organises sampling into a **training phase** followed by a **produc
 
 **Training phase** (`n_training_loops` iterations):
 
-1. Run `n_local_steps` local MCMC steps per chain
-2. (Optional) Adapt the local step size
-3. Run `n_global_steps` NF proposal steps per chain
+1. (PT bundles) Take local steps at every temperature and attempt swaps between neighbouring temperatures, then (optional) adapt the temperature ladder
+2. Run `n_local_steps` local MCMC steps per chain
+3. (Optional) Adapt the local step size
 4. Train the normalizing flow for `n_epochs` on accumulated samples
-5. (PT bundles) Attempt parallel-tempering swaps at the start of each loop, then (optional) adapt the temperature ladder
+5. Run `n_global_steps` NF proposal steps per chain
+6. (Optional) Check the early-stopping criterion
 
 **Production phase** (`n_production_loops` iterations):
 
-1. Run `n_local_steps` local MCMC steps per chain
-2. Run `n_global_steps` NF proposal steps per chain
-3. (PT bundles) Attempt parallel-tempering swaps at the start of each loop
+1. (PT bundles) Take local steps at every temperature and attempt swaps, with the temperature ladder fixed
+2. Run `n_local_steps` local MCMC steps per chain
+3. Run `n_global_steps` NF proposal steps per chain
 
 The flow is not updated during the production phase, so detailed balance is restored and standard MCMC convergence diagnostics can be applied safely.
 

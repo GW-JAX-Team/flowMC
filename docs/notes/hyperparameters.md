@@ -51,7 +51,7 @@ Click any parameter name to jump to its description.
 | Parameter | Default | Description |
 | --- | --- | --- |
 | [`rq_spline_n_layers`](#rq_spline_n_layers) | `4` | Number of coupling layers |
-| [`rq_spline_hidden_units`](#rq_spline_hidden_units) | `[32, 32]` | Hidden layer widths |
+| [`rq_spline_hidden_units`](#rq_spline_hidden_units) | `(32, 32)` | Hidden layer widths |
 | [`rq_spline_n_bins`](#rq_spline_n_bins) | `8` | Spline bins per layer |
 | [`n_NFproposal_batch_size`](#n_nfproposal_batch_size) | `10000` | NF sampling batch size |
 
@@ -89,7 +89,7 @@ Click any parameter name to jump to its description.
 | [`logprior`](#logprior) | flat | Log-prior function |
 | [`n_temperatures`](#n_temperatures) | `5` | Number of temperature levels |
 | [`max_temperature`](#max_temperature) | `5.0` | Highest temperature |
-| [`n_tempered_steps`](#n_tempered_steps) | `-1` | Swap attempts per loop |
+| [`n_tempered_steps`](#n_tempered_steps) | `-1` | Local steps per temperature per loop |
 | [`adapt_temperatures`](#adapt_temperatures) | `True` | Adapt the temperature ladder during training |
 
 ---
@@ -98,7 +98,7 @@ Click any parameter name to jump to its description.
 
 ### rng_key
 
-A JAX PRNG key used to initialise all random state inside the bundle (chain positions, model weights, optimizer state).
+A JAX PRNG key used to initialise the normalizing flow weights.
 
 ### n_chains
 
@@ -128,7 +128,7 @@ These are independent-MH moves drawn from the current flow, so they are most eff
 
 ### n_training_loops
 
-Number of local–global–train cycles to run in the training phase.
+Number of training loops to run.
 During each cycle the local sampler runs, the flow is trained on the accumulated samples, and the global proposer runs.
 Increasing this gives the flow more opportunities to improve, at the cost of a longer warmup.
 
@@ -136,7 +136,7 @@ Increasing this gives the flow more opportunities to improve, at the cost of a l
 
 Number of local–global cycles to run in the production phase.
 The flow is not updated during production, so detailed balance is restored and standard MCMC convergence diagnostics apply.
-All production samples are stored.
+Production samples are stored, thinned by `local_thinning` and `global_thinning`.
 
 ### n_epochs
 
@@ -224,8 +224,8 @@ More layers increase expressive power at the cost of memory and training time.
 
 ### rq_spline_hidden_units
 
-List of hidden layer widths for the conditioner MLPs inside each coupling layer.
-Default `[32, 32]`.
+Hidden layer widths for the conditioner MLPs inside each coupling layer.
+Default `(32, 32)`.
 Increasing the width or depth improves the flow's capacity to represent complex distributions.
 
 ### rq_spline_n_bins
@@ -371,9 +371,8 @@ A larger value allows more prior-like exploration but reduces the swap acceptanc
 
 ### n_tempered_steps
 
-Number of parallel-tempering swap attempts per loop.
+Number of local steps taken at every temperature in each loop, before the swap attempts between neighbouring temperatures.
 Default `-1`, which is interpreted as equal to `n_local_steps`.
-Reduce this to save computation if swap acceptance is low.
 
 ### adapt_temperatures
 
