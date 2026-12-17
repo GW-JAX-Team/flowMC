@@ -130,9 +130,8 @@ class AdaptTemperatures(Strategy):
         gaps = jnp.diff(temperatures) * jnp.exp(log_scale - jnp.max(log_scale))
         total = jnp.sum(gaps)
         safe_total = jnp.where(total > 0, total, 1.0)
-        interior = (
-            temperatures[0]
-            + (temperatures[-1] - temperatures[0]) * (jnp.cumsum(gaps)[:-1] / safe_total)
+        interior = temperatures[0] + (temperatures[-1] - temperatures[0]) * (
+            jnp.cumsum(gaps)[:-1] / safe_total
         )
         new_temperatures = temperatures.at[1:-1].set(
             jnp.minimum(interior, temperatures[-1])
