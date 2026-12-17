@@ -65,18 +65,23 @@ class TakeSteps(Strategy):
                 buffer resource names for positions, log-probs, and acceptance rates.
             n_steps (int): Number of kernel steps to take per call.
             thinning (int): Keep every ``thinning``-th step. Defaults to 1.
-            chain_batch_size (int): If > 1, process chains in sub-batches of this
+            chain_batch_size (int): If > 0, process chains in sub-batches of this
                 size to reduce peak memory. 0 disables batching. Defaults to 0.
             verbose (bool): Enable debug logging. Defaults to False.
 
         Raises:
-            ValueError: If ``thinning`` is below 1 or exceeds ``n_steps``.
+            ValueError: If ``thinning`` is below 1 or exceeds ``n_steps``, or
+                ``chain_batch_size`` is negative.
         """
         if thinning < 1:
             raise ValueError(f"thinning ({thinning}) must be at least 1.")
         if thinning > n_steps:
             raise ValueError(
                 f"thinning ({thinning}) must not exceed n_steps ({n_steps})."
+            )
+        if chain_batch_size < 0:
+            raise ValueError(
+                f"chain_batch_size ({chain_batch_size}) must be at least 0."
             )
         self.logpdf_name = logpdf_name
         self.kernel_name = kernel_name
@@ -195,7 +200,7 @@ class TakeSteps(Strategy):
         )
 
         n_chains = initial_position.shape[0]
-        if self.chain_batch_size > 1 and n_chains > self.chain_batch_size:
+        if self.chain_batch_size > 0 and n_chains > self.chain_batch_size:
             positions_list = []
             log_probs_list = []
             do_accepts_list = []

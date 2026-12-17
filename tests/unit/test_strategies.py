@@ -1,5 +1,6 @@
 from typing import ClassVar, Optional
 
+import equinox as eqx
 import jax
 import jax.numpy as jnp
 import pytest
@@ -208,6 +209,88 @@ class TestLocalStep:
         assert isinstance(test_position := self.resources["test_position"], Buffer)
         assert test_position.data.shape[0] == positions.shape[0]
 
+    @pytest.mark.parametrize("chain_batch_size", [1, 2])
+    def test_chain_batch_size_matches_unbatched(self, chain_batch_size):
+        unbatched = TakeSerialSteps(
+            "logpdf",
+            "MALA",
+            "sampler_state",
+            ["test_position", "test_log_prob", "test_acceptance"],
+            self.n_batch,
+            chain_batch_size=0,
+        )
+        batched = TakeSerialSteps(
+            "logpdf",
+            "MALA",
+            "sampler_state",
+            ["test_position", "test_log_prob", "test_acceptance"],
+            self.n_batch,
+            chain_batch_size=chain_batch_size,
+        )
+        key = jax.random.key(42)
+        positions = self.test_position.data[:, 0]
+        _, _, unbatched_final = unbatched(
+            rng_key=key,
+            resources=self.resources,
+            initial_position=positions,
+            data={"data": jnp.arange(self.n_dims)},
+        )
+        _, _, batched_final = batched(
+            rng_key=key,
+            resources=self.resources,
+            initial_position=positions,
+            data={"data": jnp.arange(self.n_dims)},
+        )
+        assert jnp.allclose(batched_final, unbatched_final)
+
+    @pytest.mark.parametrize(
+        "chain_batch_size,expected", [(1, [1, 1, 1, 1, 1]), (2, [2, 2, 1])]
+    )
+    def test_chain_batch_size_splits_the_chains(
+        self, monkeypatch, chain_batch_size, expected
+    ):
+        filter_jit = eqx.filter_jit
+        chains_per_call = []
+
+        def counting_filter_jit(fun):
+            jitted = filter_jit(fun)
+
+            def call(rng_key, initial_position, *args):
+                chains_per_call.append(initial_position.shape[0])
+                return jitted(rng_key, initial_position, *args)
+
+            return call
+
+        monkeypatch.setattr(eqx, "filter_jit", counting_filter_jit)
+        strategy = TakeSerialSteps(
+            "logpdf",
+            "MALA",
+            "sampler_state",
+            ["test_position", "test_log_prob", "test_acceptance"],
+            self.n_batch,
+            chain_batch_size=chain_batch_size,
+        )
+        strategy(
+            rng_key=jax.random.key(42),
+            resources=self.resources,
+            initial_position=self.test_position.data[:, 0],
+            data={"data": jnp.arange(self.n_dims)},
+        )
+        assert chains_per_call == expected
+
+    def test_negative_chain_batch_size_raises(self):
+        with pytest.raises(
+            ValueError, match=r"chain_batch_size \(-1\) must be at least 0"
+        ):
+            TakeSerialSteps(
+                "logpdf",
+                "MALA",
+                "sampler_state",
+                ["test_position", "test_log_prob", "test_acceptance"],
+                self.n_batch,
+                chain_batch_size=-1,
+            )
+
 
 class TestNFStrategies:
     n_chains = 5
@@ -343,6 +426,21 @@ class TestNFStrategies:
             initial_position=positions,
             data={"data": jnp.arange(self.n_dims)},
         )
+
+    @pytest.mark.parametrize("batch_size", [0, -1])
+    def test_nf_proposal_rejects_batch_size_below_one(self, batch_size):
+        model = MaskedCouplingRQSpline(
+            self.n_features,
+            self.n_layers,
+            self.hidden_layes,
+            self.n_bins,
+            jax.random.key(10),
+        )
+        with pytest.raises(
+            ValueError,
+            match=rf"n_NFproposal_batch_size \({batch_size}\) must be at least 1",
+        ):
+            NFProposal(model, n_NFproposal_batch_size=batch_size)
 
     @pytest.mark.parametrize(
         "kwargs,match",
