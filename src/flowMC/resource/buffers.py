@@ -2,7 +2,6 @@ import logging
 
 import jax
 import jax.numpy as jnp
-import numpy as np
 from jaxtyping import Array, Float
 
 from flowMC.resource.base import Resource
@@ -67,14 +66,3 @@ class Buffer(Resource):
             f"Buffer: {self.name} with shape {self.data.shape} and cursor"
             f" {self.cursor} at dimension {self.cursor_dim}"
         )
-
-    def get_distribution(self, n_bins: int = 100) -> tuple:
-        """Compute a histogram of the flattened buffer data.
-
-        Args:
-            n_bins (int): Number of histogram bins. Defaults to 100.
-
-        Returns:
-            tuple: ``(counts, bin_edges)`` as returned by ``numpy.histogram``.
-        """
-        return np.histogram(self.data.flatten(), bins=n_bins)

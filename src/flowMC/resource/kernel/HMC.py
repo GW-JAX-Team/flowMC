@@ -98,25 +98,6 @@ class HMC(ProposalBase):
         self.periodic_mask = periodic_mask
         self.periodic_bounds = periodic_bounds
 
-    def get_initial_hamiltonian(
-        self,
-        potential: Callable[[Float[Array, " n_dim"], PyTree], Float[Array, "1"]],
-        kinetic: Callable[
-            [Float[Array, " n_dim"], Float[Array, " n_dim"]], Float[Array, "1"]
-        ],
-        rng_key: Key[Array, ""],
-        position: Float[Array, " n_dim"],
-        data: PyTree,
-    ):
-        """Compute the value of the Hamiltonian from positions with initial momentum
-        draw at random from the standard normal distribution."""
-
-        # Sample momentum from N(0, M^-1) where M is diagonal mass matrix
-        momentum = jax.random.normal(rng_key, shape=position.shape) / jnp.sqrt(
-            self.condition_matrix
-        )
-        return potential(position, data) + kinetic(momentum, self.condition_matrix)
-
     def leapfrog_kernel(self, kinetic, potential, carry, extras):
         position, momentum, data, metric, index = carry
         position = position + self.step_size * self.leapfrog_coefs[index][0] * jax.grad(
