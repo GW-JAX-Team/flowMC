@@ -3050,16 +3050,20 @@
 
 
 <h1 id="step-by-step-example">Step-by-Step Example<a class="headerlink" href="#step-by-step-example" title="Permanent link">¤</a></h1>
-<p>In this tutorial we will showcase the ability of <code>flowMC</code> to sample efficiently a 5-dimensional multi-modal distribution. We will go through the typical steps of verification one follows to confirm the quality of the samples at the end of the MCMC run.</p>
+<p>This tutorial uses <code>flowMC</code> to sample a 5-dimensional multi-modal distribution.
+It then goes through the usual checks of the quality of the samples at the end of the MCMC run.</p>
 <p>This is a simple example of a 5-dimensional multi-modal distribution:</p>
 <p><img alt="Dual Moon" src="../dual_moon.png" /></p>
 <h2 id="1-the-target-distribution">1 - The target distribution<a class="headerlink" href="#1-the-target-distribution" title="Permanent link">¤</a></h2>
-<p>The first step is to define the target distribution using <code>jax</code>. The target distribution should be a function conforming to the following function signature (using <code>jaxtyping</code> convention for type hints):</p>
+<p>The first step is to define the target distribution using <code>jax</code>.
+The target distribution should be a function conforming to the following function signature (using <code>jaxtyping</code> convention for type hints):</p>
 <div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">target_log_prob_fn</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Float</span><span class="p">[</span><span class="n">Array</span><span class="p">,</span> <span class="s2">"n_dims"</span><span class="p">],</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">:</span>
     <span class="o">...</span>
     <span class="k">return</span> <span class="n">log_prob</span>
 </code></pre></div>
-<p><code>flowMC</code> will handle batching and compiling the function, so you simply have to provide the version of the function which is evaluated on a specific point in the sample space <code>X</code>. <code>data</code> represents any additional data that is needed to evaluate the target but not sampled. Note that <code>data</code> should remain fixed at run time.</p>
+<p><code>flowMC</code> will handle batching and compiling the function, so you simply have to provide the version of the function which is evaluated on a specific point in the sample space <code>x</code>.
+<code>data</code> represents any additional data that is needed to evaluate the target but not sampled.
+<code>data</code> should remain fixed at run time.</p>
 <p>Here below we define our target function:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
@@ -3088,7 +3092,9 @@
 <pre><code>Testing the value of the target function at x=0:  -218.14496
 </code></pre>
 <h2 id="2-choosing-the-sampling-resources-and-strategies">2 - Choosing the sampling resources and strategies<a class="headerlink" href="#2-choosing-the-sampling-resources-and-strategies" title="Permanent link">¤</a></h2>
-<p>The next step is to initialize the resources and strategies for the MCMC run. The default <code>flowMC</code> algorithm that involves a local proposal with MALA and a global proposal with normalizing flows is conveniently packaged in a bundle which the users only have to set its hyper-parameters instead of making sure the internal components are compatible. Here we will import the bundle and initialize it. In the quicks start, there is a detailed explanation of the resource-startegy interface.</p>
+<p>The next step is to set up the resources and strategies for the MCMC run.
+The default <code>flowMC</code> algorithm, a local MALA proposal combined with a global normalizing-flow proposal, is packaged in a bundle, so you only set its hyperparameters and the bundle makes sure its components fit together.
+The <a href="../../notes/architecture/">architecture notes</a> explain the resource-strategy interface.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.resource_strategy_bundle.RQSpline_MALA</span><span class="w"> </span><span class="kn">import</span> <span class="n">RQSpline_MALA_Bundle</span>
 
 <span class="c1"># Defining hyperparameters</span>
@@ -3130,11 +3136,11 @@
 <span class="p">)</span>
 </code></pre></div>
 <h2 id="3-defining-and-running-the-sampler">3 - Defining and Running the sampler<a class="headerlink" href="#3-defining-and-running-the-sampler" title="Permanent link">¤</a></h2>
-<p>Now we have defined our resources and strategies, we can pass it to <code>flowMC</code> top-level manager, the <code>Sampler</code> class to run the MCMC.</p>
+<p>Now pass the bundle to the <code>Sampler</code> class, which runs the MCMC.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.Sampler</span><span class="w"> </span><span class="kn">import</span> <span class="n">Sampler</span>
 
 <span class="n">rng_key</span><span class="p">,</span> <span class="n">subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">rng_key</span><span class="p">)</span>
-<span class="n">initial_position</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">subkey</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">))</span> <span class="o">*</span> <span class="mi">1</span>
+<span class="n">initial_position</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">subkey</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="p">(</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">))</span>
 
 <span class="n">sampler</span> <span class="o">=</span> <span class="n">Sampler</span><span class="p">(</span>
     <span class="n">n_dim</span><span class="o">=</span><span class="n">n_dims</span><span class="p">,</span>
@@ -3146,7 +3152,8 @@
 <span class="n">sampler</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">initial_position</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
 </code></pre></div>
 <h2 id="4-inspecting-the-results">4 - Inspecting the results<a class="headerlink" href="#4-inspecting-the-results" title="Permanent link">¤</a></h2>
-<p>Now the sampling is done, let's check some of the results. The first step is to check what type of buffers are available:</p>
+<p>Now the sampling is done, let's check some of the results.
+The first step is to check which resources and buffers are available:</p>
 <div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">resource</span> <span class="ow">in</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">resource</span><span class="p">)</span>
 </code></pre></div>
@@ -3160,13 +3167,16 @@ Buffer positions_production with shape (100, 3300, 5)
 Buffer log_prob_production with shape (100, 3300)
 Buffer local_accs_production with shape (100, 3300)
 Buffer global_accs_production with shape (100, 3300)
-MALA with step size [0.18221645 0.18221645 0.18221645 0.18221645 0.18221645]
-NF proposal with MaskedCouplingRQSpline with n_features=5, n_layers=2
-MaskedCouplingRQSpline with n_features=5, n_layers=2
+MALA with step size [0.25514272 0.34996104 0.13801168 0.13347653 0.12434146]
+NF proposal with MaskedCouplingRQSpline with n_features=5, n_layers=4
+MaskedCouplingRQSpline with n_features=5, n_layers=4
 Optimizer
 State sampler_state with shape 6
 </code></pre>
-<p>We can see there are a number of buffers that store the information about the run, along with some resources like MALA and NF proposal. There are two sets of buffers, one for results during the training phase and the other for the production phase. For each of the phase, there are <code>position</code>, <code>log_prob</code>, <code>local_accs</code> and <code>global_accs</code>, which corresponds to the chains, the log-probabilities, whether the proposals were accepted by the local or global proposal. In the training phase, there is an additional buffer <code>loss_buffer</code> which stores the loss of the normalizing flow during training. Let's start with inspecting the loss during the training.</p>
+<p>Besides the resources like the MALA and NF proposals, there are two sets of buffers that store the run: one for the training phase and one for the production phase.
+For each phase, <code>positions</code>, <code>log_prob</code>, <code>local_accs</code> and <code>global_accs</code> store the chain positions, their log-probabilities, and whether the local or the global proposal was accepted.
+The training phase also has <code>loss_buffer</code>, which stores the loss of the normalizing flow during training.
+Let's start with inspecting the loss during the training.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="n">loss_data</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"loss_buffer"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
@@ -3177,17 +3187,15 @@ State sampler_state with shape 6
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 <p><img alt="png" src="../dualmoon_files/dualmoon_14_0.png" /></p>
-<p>Loss goes down, looking good! Now let's plot the chains and have a look of the samples. There are a number of visualization tools like <a href="https://corner.readthedocs.io/en/latest/"><code>corner</code></a> and <a href="https://arviz-devs.github.io/arviz/"><code>arviz</code></a> that can be used to visualize the samples. Here we will use <code>corner</code> to plot the samples generated from <code>flowMC</code>, as well as samples from the trained normalizing flow.</p>
-<div class="alert alert-block alert-info">
-<b>Note:</b>
-If you want to run the following cells with `corner` or `arviz`, you have to run `uv sync --extra visualize` to install the dependencies in your `uv` environment.
-</div>
-
+<p>The loss drops quickly in the first loops and then fluctuates around a lower value, with occasional spikes.
+Now let's plot the chains and have a look at the samples.
+There are a number of visualization tools like <a href="https://corner.readthedocs.io/en/latest/"><code>corner</code></a> and <a href="https://arviz-devs.github.io/arviz/"><code>arviz</code></a> that can be used to visualize the samples.
+Here we will use <code>corner</code> to plot the samples generated from <code>flowMC</code>, as well as samples from the trained normalizing flow.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">corner</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">chains</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"positions_production"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
-<span class="n">nf_samples</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">PRNGKey</span><span class="p">(</span><span class="mi">2046</span><span class="p">),</span> <span class="mi">10000</span><span class="p">)</span>
+<span class="n">nf_samples</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="mi">2046</span><span class="p">),</span> <span class="mi">10000</span><span class="p">)</span>
 
 <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_dims</span><span class="p">)]</span>
 
@@ -3201,10 +3209,9 @@ If you want to run the following cells with `corner` or `arviz`, you have to run
 </code></pre></div>
 <p><img alt="png" src="../dualmoon_files/dualmoon_16_0.png" /></p>
 <p><img alt="png" src="../dualmoon_files/dualmoon_16_1.png" /></p>
-<p>There is our posterior! Now let's also look at some diagnostics, such as the mean acceptance rate and the trace during the production phase.</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-
-<span class="c1"># Get acceptance rate</span>
+<p>There is our posterior!
+Now let's also look at some diagnostics, such as the mean acceptance rate and the trace during the production phase.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Get acceptance rate</span>
 <span class="n">local_accs</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"local_accs_production"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
 <span class="n">global_accs</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"global_accs_production"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
 <span class="n">log_prob</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"log_prob_production"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
@@ -3216,22 +3223,23 @@ If you want to run the following cells with `corner` or `arviz`, you have to run
 <span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">mean_local_accs</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Local acceptance rate"</span><span class="p">)</span>
-<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Local steps"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Production step"</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">mean_global_accs</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Global acceptance rate"</span><span class="p">)</span>
-<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Global steps"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Production step"</span><span class="p">)</span>
 <span class="c1"># We are downsampling both the chain and the step dimension for a better visualization</span>
-<span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">log_prob</span><span class="p">[::</span><span class="mi">5</span><span class="p">,</span> <span class="p">::</span><span class="mi">20</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="n">steps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">log_prob</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">steps</span><span class="p">,</span> <span class="n">log_prob</span><span class="p">[::</span><span class="mi">5</span><span class="p">,</span> <span class="p">::</span><span class="mi">20</span><span class="p">]</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 <span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="s2">"Log probability"</span><span class="p">)</span>
+<span class="n">ax</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"Production step"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 <p><img alt="png" src="../dualmoon_files/dualmoon_18_0.png" /></p>
-<p>The gap you see in the global acceptance rate plot is because those are the period when the local sampler is proposing, so there is no global acceptance during those periods.</p>
-<p>Lastly, let's look at the effective sample size (ESS) and r-hat values for the samples in the production phase.</p>
+<p>The gaps in the global acceptance rate plot are the steps where the local sampler is proposing, so there are no global proposals there.</p>
+<p>Lastly, let's look at how the rank-normalized <span class="arithmatex">\(\hat{R}\)</span> of each parameter approaches 1 as more of the production samples are used.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">arviz</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">az</span>
 
 <span class="n">chains</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">sampler</span><span class="o">.</span><span class="n">resources</span><span class="p">[</span><span class="s2">"positions_production"</span><span class="p">]</span><span class="o">.</span><span class="n">data</span><span class="p">)</span>
-<span class="c1">## Load data as arviz InferenceData class</span>
 <span class="n">n_steps</span> <span class="o">=</span> <span class="n">chains</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 <span class="n">n_step_group</span> <span class="o">=</span> <span class="mi">7</span>
 <span class="n">n_group_step</span> <span class="o">=</span> <span class="n">n_steps</span> <span class="o">//</span> <span class="n">n_step_group</span>
@@ -3246,12 +3254,12 @@ If you want to run the following cells with `corner` or `arviz`, you have to run
         <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_dims</span><span class="p">)</span>
     <span class="p">]</span>
 <span class="p">)</span>
-<span class="n">iterations</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n_steps</span><span class="p">,</span> <span class="n">n_step_group</span><span class="p">)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="n">n_group_step</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_step_group</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">iterations</span><span class="p">,</span> <span class="n">rhat_s</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="s2">"-o"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="p">[</span><span class="sa">f</span><span class="s2">"x</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_dims</span><span class="p">)])</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">axhline</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="s2">"k"</span><span class="p">,</span> <span class="n">ls</span><span class="o">=</span><span class="s2">"--"</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Iteration"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Production steps used"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="sa">r</span><span class="s2">"$\hat</span><span class="si">{R}</span><span class="s2">$"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
