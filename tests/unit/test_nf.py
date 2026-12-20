@@ -108,6 +108,17 @@ def test_rqspline():
     assert log_prob.shape == (2,)
 
 
+@pytest.mark.parametrize("n_layers", [1, 4])
+def test_rqspline_repr_shows_the_layer_count(n_layers):
+    model = MaskedCouplingRQSpline(3, n_layers, [16, 16], 8, jax.random.key(10))
+
+    assert (
+        repr(model) == f"MaskedCouplingRQSpline with n_features=3, n_layers={n_layers}"
+    )
+    _, static = eqx.partition(model, eqx.is_array)
+    assert repr(static).endswith("n_layers=None")
+
+
 def _rqspline_with_nonidentity_affines(n_features, n_layers, **kwargs):
     model = MaskedCouplingRQSpline(
         n_features, n_layers, [8, 8], 4, jax.random.key(10), **kwargs
