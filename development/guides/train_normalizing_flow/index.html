@@ -3006,8 +3006,10 @@
 
 
 <h1 id="training-normalizing-flows">Training Normalizing Flows<a class="headerlink" href="#training-normalizing-flows" title="Permanent link">¤</a></h1>
-<p>In this notebook, we use the API in <code>flowMC</code> to train two different normalizing flow networks to approximate a simple test distribution. The API is built on top of the companion libraries of JAX for deep learning, <code>flax</code> and <code>optax</code>. </p>
-<p>In typical applications of <code>flowMC</code> to obtain samples from a given posterior distribution you will not need to interact with this level of the API, the training will be directly handled within the sampling. However you will need to choose the normalizing flow model and this tutorial exemplifies the abilities of the two models currently available in the package.</p>
+<p>This guide uses the API in <code>flowMC</code> to train two normalizing flow models to approximate a simple test distribution.
+The models are built with <code>equinox</code> and trained with <code>optax</code>.</p>
+<p>When you sample with a bundle, the sampler trains its RQSpline flow for you, so you do not call this API yourself.
+You need it to train a flow on its own, or to use a flow in a custom strategy.</p>
 <p>We train both a RealNVP flow from <a href="https://arxiv.org/abs/1605.08803">[Dinh et al. 2016]</a> and a more complex normalizing flow model, the rational quadratic spline model <a href="https://arxiv.org/abs/1906.04032">[Durkan et al. 2019]</a>.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>  <span class="c1"># JAX NumPy</span>
@@ -3030,19 +3032,22 @@
 </code></pre></div>
 <p><img alt="png" src="../train_normalizing_flow_files/train_normalizing_flow_4_0.png" /></p>
 <h2 id="realnvps">RealNVPs<a class="headerlink" href="#realnvps" title="Permanent link">¤</a></h2>
-<p>We first use the RealNVP model to fit the data. We need to specify: 
-- <code>n_layers</code>: the number of coupling layers. 
-- <code>n_hidden</code>: the width of the hidden layers in the 1-hidden layer MLPs for learning the scales and translations in the affine coupling layers. </p>
-<p>Inflating these numbers provides more flexibility to the normalizing flow, yet at the cost of increasing the computational budget. </p>
+<p>We first use the RealNVP model to fit the data.
+We need to specify:</p>
+<ul>
+<li><code>n_layers</code>: the number of coupling layers.</li>
+<li><code>n_hidden</code>: the width of the hidden layers in the 1-hidden layer MLPs for learning the scales and translations in the affine coupling layers.</li>
+</ul>
+<p>Inflating these numbers provides more flexibility to the normalizing flow, yet at the cost of increasing the computational budget.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Model parameters</span>
-<span class="n">n_feature</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">n_features</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="n">n_layers</span> <span class="o">=</span> <span class="mi">10</span>
 <span class="n">n_hidden</span> <span class="o">=</span> <span class="mi">100</span>
 
 <span class="n">key</span><span class="p">,</span> <span class="n">subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
 
 <span class="n">model</span> <span class="o">=</span> <span class="n">RealNVP</span><span class="p">(</span>
-    <span class="n">n_feature</span><span class="p">,</span>
+    <span class="n">n_features</span><span class="p">,</span>
     <span class="n">n_layers</span><span class="p">,</span>
     <span class="n">n_hidden</span><span class="p">,</span>
     <span class="n">subkey</span><span class="p">,</span>
@@ -3062,12 +3067,11 @@
  Array([1.3785942, 1.3574398, 1.3711026, ..., 1.3693422, 1.3767755,
         1.3767034], dtype=float32))
 </code></pre>
-<p>Next, we initialize a <code>train_state</code> following <code>flax</code> logic and an <code>optax</code> optimizer beforw lanching the training. </p>
+<p>Next, we create an <code>optax</code> optimizer and its state, and train the model.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Optimization parameters</span>
 <span class="n">num_epochs</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="n">batch_size</span> <span class="o">=</span> <span class="mi">10000</span>
 <span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.001</span>
-<span class="n">momentum</span> <span class="o">=</span> <span class="mf">0.9</span>
 
 <span class="n">optim</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">adam</span><span class="p">(</span><span class="n">learning_rate</span><span class="p">)</span>
 <span class="n">state</span> <span class="o">=</span> <span class="n">optim</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">eqx</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">eqx</span><span class="o">.</span><span class="n">is_inexact_array</span><span class="p">))</span>
@@ -3097,24 +3101,29 @@
 </code></pre></div>
 <p><img alt="png" src="../train_normalizing_flow_files/train_normalizing_flow_12_0.png" /></p>
 <h2 id="rqsplines">RQSplines<a class="headerlink" href="#rqsplines" title="Permanent link">¤</a></h2>
-<p>The second type of flows available are the RQSpline. These models are also based on coupling layers, however they allow for transformation more expressive than affine, namely splines of quotients of quadratic functions. Here the parameters are: 
-- <code>n_layers</code>: the number of coupling layers. 
-- <code>n_hidden</code>: the list of widths of the hidden layers MLPs for learning the polynomial coefficients.
--  <code>n_bins</code>: the number of bins for the spline decompositions.</p>
-<p>As previsouly, the bigger these numbers the more flexibility to the normalizing flow and higher is the computational cost of one training iteration. While RQSplines are generally more computationally demanding per training step than RealNVPs, there can be a favorable trade-off in selecting this more sophisticated model as it may require less iterations to converge to a satisfactory solution. </p>
+<p>The second type of flow is the RQSpline.
+These models are also based on coupling layers, but their transformations are more expressive than affine ones: monotonic rational-quadratic splines.
+Here the parameters are:</p>
+<ul>
+<li><code>n_layers</code>: the number of coupling layers.</li>
+<li><code>hidden_size</code>: the list of widths of the hidden layers of the MLPs that learn the spline parameters.</li>
+<li><code>num_bins</code>: the number of bins of each spline.</li>
+</ul>
+<p>As before, larger values make the flow more flexible and each training iteration more expensive.
+While RQSplines are more expensive per training step than RealNVPs, they may need fewer iterations to converge to a satisfactory solution.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Model parameters</span>
-<span class="n">n_feature</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">n_features</span> <span class="o">=</span> <span class="mi">2</span>
 <span class="n">n_layers</span> <span class="o">=</span> <span class="mi">8</span>
-<span class="n">n_hiddens</span> <span class="o">=</span> <span class="p">[</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">]</span>
-<span class="n">n_bins</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">hidden_size</span> <span class="o">=</span> <span class="p">[</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">]</span>
+<span class="n">num_bins</span> <span class="o">=</span> <span class="mi">8</span>
 
 <span class="n">key</span><span class="p">,</span> <span class="n">subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span>
 
 <span class="n">model</span> <span class="o">=</span> <span class="n">MaskedCouplingRQSpline</span><span class="p">(</span>
-    <span class="n">n_feature</span><span class="p">,</span>
+    <span class="n">n_features</span><span class="p">,</span>
     <span class="n">n_layers</span><span class="p">,</span>
-    <span class="n">n_hiddens</span><span class="p">,</span>
-    <span class="n">n_bins</span><span class="p">,</span>
+    <span class="n">hidden_size</span><span class="p">,</span>
+    <span class="n">num_bins</span><span class="p">,</span>
     <span class="n">subkey</span><span class="p">,</span>
     <span class="n">data_cov</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">T</span><span class="p">),</span>
     <span class="n">data_mean</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
@@ -3123,7 +3132,6 @@
 <span class="n">num_epochs</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="n">batch_size</span> <span class="o">=</span> <span class="mi">10000</span>
 <span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.001</span>
-<span class="n">momentum</span> <span class="o">=</span> <span class="mf">0.9</span>
 
 <span class="n">optim</span> <span class="o">=</span> <span class="n">optax</span><span class="o">.</span><span class="n">adam</span><span class="p">(</span><span class="n">learning_rate</span><span class="p">)</span>
 <span class="n">state</span> <span class="o">=</span> <span class="n">optim</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">eqx</span><span class="o">.</span><span class="n">filter</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">eqx</span><span class="o">.</span><span class="n">is_inexact_array</span><span class="p">))</span>
@@ -3151,36 +3159,29 @@
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 <p><img alt="png" src="../train_normalizing_flow_files/train_normalizing_flow_16_0.png" /></p>
-<p>Here below is an example to show how the training model interact with the top level resource-strategy API</p>
+<p>The example below trains a flow through the resource-strategy API, with the <code>TrainModel</code> strategy.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.strategy.train_model</span><span class="w"> </span><span class="kn">import</span> <span class="n">TrainModel</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.resource.optimizer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optimizer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.resource.buffers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Buffer</span>
 
-<span class="n">rng_key</span><span class="p">,</span> <span class="n">rng_subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">key</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">MaskedCouplingRQSpline</span><span class="p">(</span>
-    <span class="n">n_feature</span><span class="p">,</span>
+    <span class="n">n_features</span><span class="p">,</span>
     <span class="n">n_layers</span><span class="p">,</span>
-    <span class="n">n_hiddens</span><span class="p">,</span>
-    <span class="n">n_bins</span><span class="p">,</span>
+    <span class="n">hidden_size</span><span class="p">,</span>
+    <span class="n">num_bins</span><span class="p">,</span>
     <span class="n">subkey</span><span class="p">,</span>
     <span class="n">data_cov</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">cov</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">T</span><span class="p">),</span>
     <span class="n">data_mean</span><span class="o">=</span><span class="n">jnp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
 <span class="p">)</span>
 
 <span class="n">n_chains</span> <span class="o">=</span> <span class="mi">10</span>
-<span class="n">n_steps</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="n">n_dims</span> <span class="o">=</span> <span class="mi">2</span>
 
 <span class="n">num_epochs</span> <span class="o">=</span> <span class="mi">100</span>
 <span class="n">batch_size</span> <span class="o">=</span> <span class="mi">10000</span>
-<span class="n">learning_rate</span> <span class="o">=</span> <span class="mf">0.001</span>
-<span class="n">momentum</span> <span class="o">=</span> <span class="mf">0.9</span>
 
-<span class="n">test_data</span> <span class="o">=</span> <span class="n">Buffer</span><span class="p">(</span><span class="s2">"test_data"</span><span class="p">,</span> <span class="p">(</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="n">n_chains</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
-<span class="n">test_data</span><span class="o">.</span><span class="n">update_buffer</span><span class="p">(</span>
-    <span class="n">data</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="n">n_chains</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">),</span>
-    <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="n">n_chains</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="n">test_data</span> <span class="o">=</span> <span class="n">Buffer</span><span class="p">(</span><span class="s2">"test_data"</span><span class="p">,</span> <span class="p">(</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="n">n_chains</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">test_data</span><span class="o">.</span><span class="n">update_buffer</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">n_chains</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="n">n_chains</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">))</span>
 <span class="n">optimizer</span> <span class="o">=</span> <span class="n">Optimizer</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 
 <span class="n">resources</span> <span class="o">=</span> <span class="p">{</span>
@@ -3193,7 +3194,7 @@
     <span class="s2">"model"</span><span class="p">,</span>
     <span class="s2">"test_data"</span><span class="p">,</span>
     <span class="s2">"optimizer"</span><span class="p">,</span>
-    <span class="n">n_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">n_epochs</span><span class="o">=</span><span class="n">num_epochs</span><span class="p">,</span>
     <span class="n">batch_size</span><span class="o">=</span><span class="n">batch_size</span><span class="p">,</span>
     <span class="n">n_max_examples</span><span class="o">=</span><span class="mi">100000</span><span class="p">,</span>
     <span class="n">verbose</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
