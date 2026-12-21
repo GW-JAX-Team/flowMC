@@ -33,6 +33,8 @@ If you have an NVIDIA GPU, install the CUDA-enabled version:
 pip install flowMC[cuda]
 ```
 
+For AMD GPUs, see the [installation guide](https://gw-jax-team.github.io/flowMC/stable/installation/).
+
 If you want to install the latest version of flowMC, you can clone this repo and install it locally:
 
 ```bash
