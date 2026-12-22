@@ -145,7 +145,7 @@ class CheckEarlyStop(Strategy):
             finite_accs = finite_accs[:, -self.acceptance_window :]
 
         if finite_accs.shape[1] == 0:
-            logger.debug("No acceptance data recorded yet — skipping early-stop check.")
+            logger.debug("No acceptance data recorded yet; skipping early-stop check.")
             return rng_key, resources, initial_position
 
         current_acceptance = float(jnp.mean(finite_accs))
@@ -195,7 +195,7 @@ class CheckEarlyStop(Strategy):
             logger.debug(
                 f"[Early stop] Acceptance mean and CoV are stable but acceptance "
                 f"{current_acceptance:.4f} is below min stable threshold "
-                f"{self.min_stable_acceptance:.4f} — not triggering stable early stop."
+                f"{self.min_stable_acceptance:.4f}; not triggering stable early stop."
             )
 
         if stable_condition or rate_reached:

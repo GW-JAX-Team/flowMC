@@ -93,7 +93,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
         """Build all resources and strategies for an RQSpline + MALA + PT sampling run.
 
         Args:
-            rng_key (Key): JAX PRNGKey used to initialise the normalizing flow.
+            rng_key (Key): JAX PRNGKey used to initialize the normalizing flow.
             n_chains (int): Number of parallel MCMC chains.
             n_dims (int): Dimensionality of the target distribution.
             logpdf (Callable): Log-likelihood ``f(x, data) -> Float``.
@@ -140,7 +140,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
             n_tempered_steps (int): Local kernel steps per temperature per PT exchange.
                 Pass -1 to use ``n_local_steps``. Defaults to -1.
             adapt_temperatures (bool): Adapt the intermediate temperatures toward equal
-                swap acceptance between neighbouring levels during the training phase.
+                swap acceptance between neighboring levels during the training phase.
                 Defaults to True.
             logprior (Callable): Log-prior ``f(x, data) -> Float`` used to construct
                 the tempered density. Defaults to a constant-zero prior.

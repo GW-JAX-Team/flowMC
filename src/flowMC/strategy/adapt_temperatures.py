@@ -110,7 +110,7 @@ class AdaptTemperatures(Strategy):
         swap_acceptance: Float[Array, "n_chains n_exchanges"],
         n_adaptations: Int[Array, ""],
     ) -> Float[Array, " n_temps"]:
-        """Move temperatures toward equal neighbouring swap acceptance with fixed endpoints.
+        """Move temperatures toward equal neighboring swap acceptance with fixed endpoints.
 
         Args:
             temperatures: Current temperatures.

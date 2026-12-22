@@ -121,7 +121,7 @@ class GaussianRandomWalk(ProposalBase):
         return tree_at(lambda k: k.step_size, self, new_step_size)
 
     def get_effective_dim_profile(self) -> Float[Array, " n_dim"]:
-        """Return the current per-dim step size profile normalised to geometric mean 1."""
+        """Return the current per-dim step size profile normalized to geometric mean 1."""
         safe = jnp.maximum(self.step_size, jnp.finfo(self.step_size.dtype).eps)
         log_step = jnp.log(safe)
         return jnp.exp(log_step - jnp.mean(log_step))

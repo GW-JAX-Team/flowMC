@@ -418,7 +418,7 @@ class MaskedCouplingRQSpline(NFModel):
             n_layers (int): Number of masked coupling layers.
             hidden_size (Sequence[int]): Hidden layer widths for the conditioner MLP.
             num_bins (int): Number of rational-quadratic spline bins.
-            key (Key): JAX PRNGKey for parameter initialisation.
+            key (Key): JAX PRNGKey for parameter initialization.
             spline_range (tuple[float, float]): ``(min, max)`` range of the spline.
                 Inputs outside this range are mapped linearly. Defaults to ``(-10.0, 10.0)``.
             **kwargs: Optional overrides:

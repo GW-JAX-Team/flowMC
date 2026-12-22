@@ -332,7 +332,7 @@ class TakeGroupSteps(TakeSteps):
         """Advance a single chain by running all steps simultaneously via the kernel.
 
         The kernel is called once with ``n_steps`` injected into ``data``, so all
-        proposals are generated in a single batched call — no sequential dependency.
+        proposals are generated in a single batched call, with no sequential dependency.
 
         Args:
             kernel (ProposalBase): Proposal kernel (e.g., ``flowMC.resource.kernel.NF_proposal.NFProposal``).

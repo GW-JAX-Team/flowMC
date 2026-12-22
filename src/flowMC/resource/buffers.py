@@ -14,7 +14,7 @@ class Buffer(Resource):
 
     Attributes:
         name (str): Name of the buffer.
-        data (Float[Array, "..."]): Underlying data array, initialised to ``-inf``.
+        data (Float[Array, "..."]): Underlying data array, initialized to ``-inf``.
         cursor (int): Current write offset along ``cursor_dim``.
         cursor_dim (int): Dimension along which ``update_buffer`` writes.
     """

@@ -206,10 +206,10 @@ class HMC(ProposalBase):
         return tree_at(lambda k: k.step_size, self, new_step_size)
 
     def get_effective_dim_profile(self) -> Float[Array, " n_dim"]:
-        """Return the current per-dim effective step profile normalised to geometric mean 1.
+        """Return the current per-dim effective step profile normalized to geometric mean 1.
 
         The effective step size in dimension i is step_size / sqrt(condition_matrix[i]),
-        so the per-dim profile is 1/sqrt(condition_matrix[i]) normalised to geomean 1.
+        so the per-dim profile is 1/sqrt(condition_matrix[i]) normalized to geomean 1.
         """
         safe = jnp.maximum(
             self.condition_matrix, jnp.finfo(self.condition_matrix.dtype).eps

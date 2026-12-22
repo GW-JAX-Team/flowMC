@@ -104,7 +104,7 @@ class MALA(ProposalBase):
             this_position, dt, data = carry
             dt2 = dt * dt
             this_log_prob, this_d_log = jax.value_and_grad(logpdf)(this_position, data)
-            # MALA proposal: x' = x + (dt²/2) * ∇log p(x) + dt * ε, where ε ~ N(0, I)
+            # MALA proposal: x' = x + (dt^2 / 2) * grad(log p(x)) + dt * eps, where eps ~ N(0, I)
             proposal = this_position + dt2 * this_d_log / 2
             proposal += dt * jax.random.normal(this_key, shape=this_position.shape)
             proposal = wrap_periodic(proposal)
@@ -137,14 +137,14 @@ class MALA(ProposalBase):
         # For periodic dimensions, use minimum-image distances in the proposal density
         ratio = logprob[1] - logprob[0]
 
-        # Forward proposal: q(proposal | position) — how likely is the proposal given current position
+        # Forward proposal: q(proposal | position): how likely is the proposal given current position
         fwd_mean = position + dt2 * d_logprob[0] / 2
         fwd_diff = periodic_diff(proposal[0], fwd_mean)
         ratio -= multivariate_normal.logpdf(
             fwd_diff, jnp.zeros_like(fwd_diff), jnp.diag(dt2)
         )
 
-        # Backward proposal: q(position | proposal) — how likely is the current position given the proposal
+        # Backward proposal: q(position | proposal): how likely is the current position given the proposal
         bwd_mean = proposal[0] + dt2 * d_logprob[1] / 2
         bwd_diff = periodic_diff(position, bwd_mean)
         ratio += multivariate_normal.logpdf(
@@ -176,7 +176,7 @@ class MALA(ProposalBase):
         return tree_at(lambda k: k.step_size, self, new_step_size)
 
     def get_effective_dim_profile(self) -> Float[Array, " n_dim"]:
-        """Return the current per-dim step size profile normalised to geometric mean 1."""
+        """Return the current per-dim step size profile normalized to geometric mean 1."""
         safe = jnp.maximum(self.step_size, jnp.finfo(self.step_size.dtype).eps)
         log_step = jnp.log(safe)
         return jnp.exp(log_step - jnp.mean(log_step))

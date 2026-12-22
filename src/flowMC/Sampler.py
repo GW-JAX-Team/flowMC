@@ -190,7 +190,7 @@ class Sampler:
                     preamble_len = i
                     break
             else:
-                continue  # name doesn't repeat — part of preamble, keep scanning
+                continue  # name doesn't repeat: part of preamble, keep scanning
             break  # period found
 
         n_loops = (reset_idx - preamble_len) // phase_len
@@ -209,7 +209,7 @@ class Sampler:
                 used to verify the logpdf fingerprint.
 
         Returns:
-            ``(start_idx, rng_key, last_step)`` — the strategy index to resume
+            ``(start_idx, rng_key, last_step)``: the strategy index to resume
             from and the restored PRNG key and chain positions.
 
         Raises:
@@ -275,7 +275,7 @@ class Sampler:
                         else repr(type(payload))
                     )
                     logger.warning(
-                        "Cannot restore resource '%s' (method=%r, payload=%s) — removing from resources.",
+                        "Cannot restore resource '%s' (method=%r, payload=%s); removing from resources.",
                         k,
                         method,
                         payload_info,
@@ -318,7 +318,7 @@ class Sampler:
     ) -> None:
         """Atomically write a checkpoint to ``ckpt_path``.
 
-        Writes to a ``.tmp`` file first, then renames — so a crash mid-write
+        Writes to a ``.tmp`` file first, then renames, so a crash mid-write
         leaves the previous checkpoint intact.
 
         The ``"logpdf"`` resource is excluded because it is a user-supplied
@@ -344,10 +344,10 @@ class Sampler:
                 pickle.dumps(v, protocol=pickle.HIGHEST_PROTOCOL)
                 resources_to_save[k] = ("pkl", v)
             # Pickling may execute arbitrary user-defined code; every failure must
-            # use the equivalent Equinox serialisation fallback.
+            # use the equivalent Equinox serialization fallback.
             except Exception as exc:  # noqa: BLE001
                 logger.debug(
-                    "pickle.dumps failed for resource '%s' (%s); falling back to eqx serialisation.",
+                    "pickle.dumps failed for resource '%s' (%s); falling back to eqx serialization.",
                     k,
                     exc,
                 )
@@ -494,7 +494,7 @@ class Sampler:
                 ):
                     skip_to_production = True
                     logger.info(
-                        "[Early stop] Early stop triggered — "
+                        "[Early stop] Early stop triggered: "
                         "skipping remaining training loops."
                     )
                     break
