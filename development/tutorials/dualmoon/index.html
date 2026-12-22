@@ -1177,33 +1177,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../notes/architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Architecture
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../notes/bundles/" class="md-nav__link">
         
   
@@ -1323,6 +1296,33 @@
     
   
   Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../dev/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
 
     
   </span>
@@ -3094,7 +3094,7 @@ The target distribution should be a function conforming to the following functio
 <h2 id="2-choosing-the-sampling-resources-and-strategies">2 - Choosing the sampling resources and strategies<a class="headerlink" href="#2-choosing-the-sampling-resources-and-strategies" title="Permanent link">¤</a></h2>
 <p>The next step is to set up the resources and strategies for the MCMC run.
 The default <code>flowMC</code> algorithm, a local MALA proposal combined with a global normalizing-flow proposal, is packaged in a bundle, so you only set its hyperparameters and the bundle makes sure its components fit together.
-The <a href="../../notes/architecture/">architecture notes</a> explain the resource-strategy interface.</p>
+The <a href="../../dev/architecture/">architecture page</a> explains the resource-strategy interface.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.resource_strategy_bundle.RQSpline_MALA</span><span class="w"> </span><span class="kn">import</span> <span class="n">RQSpline_MALA_Bundle</span>
 
 <span class="c1"># Defining hyperparameters</span>

@@ -14,7 +14,7 @@
         <meta name="author" content="GW JAX Team">
       
       
-        <link rel="canonical" href="https://gw-jax-team.github.io/flowMC/development/notes/architecture/">
+        <link rel="canonical" href="https://gw-jax-team.github.io/flowMC/development/dev/architecture/">
       
       
       
@@ -22,7 +22,7 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../bundles/">
+        <link rel="next" href="../../FAQ/">
       
       
         
@@ -323,16 +323,14 @@
   
   
   
-    
-  
   
     
       
     
     
     
-      <li class="md-tabs__item md-tabs__item--active">
-        <a href="../" class="md-tabs__link">
+      <li class="md-tabs__item">
+        <a href="../../notes/" class="md-tabs__link">
           
   
   Technical Notes
@@ -347,14 +345,16 @@
   
   
   
+    
+  
   
     
       
     
     
     
-      <li class="md-tabs__item">
-        <a href="../../dev/" class="md-tabs__link">
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
           
   
   Development
@@ -1002,6 +1002,144 @@
       
   
   
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical Notes
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Technical Notes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Technical Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../notes/bundles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Bundles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../notes/hyperparameters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Hyperparameter Reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -1021,17 +1159,17 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
         
           
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
     
   
-  Technical Notes
+  Development
 
     
   </span>
@@ -1042,12 +1180,12 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_7">
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_8">
               <span class="md-nav__icon md-icon"></span>
               
   
-  Technical Notes
+  Development
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1066,7 +1204,7 @@
   <span class="md-ellipsis">
     
   
-  Technical Notes
+  Development
 
     
   </span>
@@ -1145,44 +1283,44 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#anatomy-of-flowmc" class="md-nav__link">
+  <a href="#resources" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Anatomy of flowMC
+        Resources
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Anatomy of flowMC">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-sampling-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The sampling loop
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The sampling loop">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#target-distribution" class="md-nav__link">
+  <a href="#early-stopping-and-checkpoints" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Target distribution
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sampler" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Sampler
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resource-and-strategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Resource and Strategy
+        Early stopping and checkpoints
       </span>
     </span>
   </a>
@@ -1195,41 +1333,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#guiding-principles" class="md-nav__link">
+  <a href="#adding-a-strategy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Guiding principles
+        Adding a strategy
       </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Guiding principles">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#write-the-likelihood-function-in-jax" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Write the likelihood function in JAX
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#parallelise-whenever-you-can" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Parallelise whenever you can
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1237,144 +1347,6 @@
   
 </nav>
       
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../bundles/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Bundles
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../hyperparameters/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Hyperparameter Reference
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-            </ul>
-          </nav>
-        
-      
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-    
-    
-      
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
-        
-          
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Development
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        
-          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_8">
-              <span class="md-nav__icon md-icon"></span>
-              
-  
-  Development
-
-            </label>
-            <ul class="md-nav__list" data-md-scrollfix>
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../dev/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Development
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -3031,44 +3003,44 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#anatomy-of-flowmc" class="md-nav__link">
+  <a href="#resources" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Anatomy of flowMC
+        Resources
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Anatomy of flowMC">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#strategies" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Strategies
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-sampling-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The sampling loop
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The sampling loop">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#target-distribution" class="md-nav__link">
+  <a href="#early-stopping-and-checkpoints" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Target distribution
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#sampler" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Sampler
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#resource-and-strategy" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Resource and Strategy
+        Early stopping and checkpoints
       </span>
     </span>
   </a>
@@ -3081,41 +3053,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#guiding-principles" class="md-nav__link">
+  <a href="#adding-a-strategy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Guiding principles
+        Adding a strategy
       </span>
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Guiding principles">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#write-the-likelihood-function-in-jax" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Write the likelihood function in JAX
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#parallelise-whenever-you-can" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Parallelise whenever you can
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3140,88 +3084,93 @@
 
 
 <h1 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">¤</a></h1>
-<p>This page describes the internal architecture of flowMC — how its components are designed, how they interact, and how to extend them for your own use case.</p>
-<h2 id="anatomy-of-flowmc">Anatomy of flowMC<a class="headerlink" href="#anatomy-of-flowmc" title="Permanent link">¤</a></h2>
-<p>Prior to version 0.4.0, <code>flowMC</code> was a package that was designed to execute the algorithm detailed in <a href="https://arxiv.org/pdf/2105.12603">this paper</a>.
-Since then the community has tried applying <code>flowMC</code> to different problems.
-While there were some successes, there are also limiting factors in terms of performance.
-One of the biggest issues <code>flowMC</code> faced is the fact that the global-local sampling algorithm was baked into the top level <code>Sampler</code> API, which means <code>flowMC</code> can only use the exact algorithm described in the paper.
-What if the users want to use a different model?
-Or run some optimisation steps during the sampling stage?
-Or apply annealing?
-These are either impossible or not very intuitive in <code>flowMC</code> prior to version 0.4.0.</p>
-<p>Seeing this limitation, we redesigned the middle level API of <code>flowMC</code> while keeping the top level API as similar as possible.</p>
-<h3 id="target-distribution">Target distribution<a class="headerlink" href="#target-distribution" title="Permanent link">¤</a></h3>
-<p>The target distribution should be defined as a log-probability density function, which follows the following function signature:</p>
-<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">target_log_prob_fn</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Array</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Float</span><span class="p">:</span>
-    <span class="o">...</span>
-    <span class="k">return</span> <span class="n">log_prob</span>
+<p>flowMC builds a sampler from two kinds of objects: <strong>resources</strong>, which hold the state of the run, and <strong>strategies</strong>, which act on them one after another.
+You change the algorithm by changing the resources, the strategies or their order; <code>Sampler</code> itself stays the same.</p>
+<h2 id="resources">Resources<a class="headerlink" href="#resources" title="Permanent link">¤</a></h2>
+<p>A resource is anything that strategies read or update:</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LogPDF</code>, <code>TemperedPDF</code></td>
+<td>The target: a JAX function <code>f(x, data)</code> that returns the log density at a single point <code>x</code></td>
+</tr>
+<tr>
+<td><code>GaussianRandomWalk</code>, <code>MALA</code>, <code>HMC</code>, <code>NFProposal</code></td>
+<td>A proposal kernel and its settings, such as the step size</td>
+</tr>
+<tr>
+<td><code>RealNVP</code>, <code>MaskedCouplingRQSpline</code>, <code>FlowMatchingModel</code></td>
+<td>A flow model</td>
+</tr>
+<tr>
+<td><code>Optimizer</code></td>
+<td>The optimizer of a flow model and its state</td>
+</tr>
+<tr>
+<td><code>Buffer</code></td>
+<td>An array filled during the run, such as the chain positions</td>
+</tr>
+<tr>
+<td><code>State</code></td>
+<td>Flags and names that change during the run, such as whether the sampler is in the training phase</td>
+</tr>
+</tbody>
+</table>
+<h2 id="strategies">Strategies<a class="headerlink" href="#strategies" title="Permanent link">¤</a></h2>
+<p>A strategy performs one step of the algorithm, such as moving the chains or training the flow.
+<code>Sampler</code> calls it as an ordinary Python function, outside <code>jax.jit</code>, so it can use Python loops, logging and <code>if</code> statements.
+Expensive numerical work inside a strategy should be compiled with JAX, as the built-in strategies do.</p>
+<p>Strategies refer to resources by name.
+For example, <code>TrainModel("model", "positions_training", "optimizer")</code> trains the resource <code>"model"</code> on the samples in <code>"positions_training"</code>, using <code>"optimizer"</code>.</p>
+<p>The stepping strategies <code>TakeSerialSteps</code> and <code>TakeGroupSteps</code> find their buffers through a <code>State</code>, which maps a key such as <code>"target_positions"</code> to the name of a buffer.
+The bundles switch from the training buffers to the production buffers by changing the buffer names in the <code>State</code>.</p>
+<h2 id="the-sampling-loop">The sampling loop<a class="headerlink" href="#the-sampling-loop" title="Permanent link">¤</a></h2>
+<p><code>strategy_order</code> lists the names of the strategies to run; a name that appears several times runs several times.
+Without early stopping and checkpoints, <code>Sampler.sample</code> is this loop:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">strategy_order</span><span class="p">:</span>
+    <span class="n">rng_key</span><span class="p">,</span> <span class="n">resources</span><span class="p">,</span> <span class="n">positions</span> <span class="o">=</span> <span class="n">strategies</span><span class="p">[</span><span class="n">name</span><span class="p">](</span>
+        <span class="n">rng_key</span><span class="p">,</span> <span class="n">resources</span><span class="p">,</span> <span class="n">positions</span><span class="p">,</span> <span class="n">data</span>
+    <span class="p">)</span>
 </code></pre></div>
-<p>The <code>target_log_prob_fn</code> should take in a 1-D array <code>x</code> of length <code>n_dim</code> and a dictionary <code>data</code> that contains any additional data that the target distribution depends on.
-The function should return a scalar that is the log-probability density of the target distribution at <code>x</code>.</p>
-<p>To ensure the target distribution is well-defined and performant, you should also check whether the function is behaving as expected when <code>jax.jit</code> and <code>jax.grad</code> are applied to it.</p>
-<h3 id="sampler">Sampler<a class="headerlink" href="#sampler" title="Permanent link">¤</a></h3>
-<p>On the top level, the <code>Sampler</code> class is a thin wrapper on top of the resource-strategy pair (defined below) that provides a couple of extra functionality.
-The <code>Sampler</code> class manages the resources and strategies, as well as run-related parameters such as where would the resources be stored if the user decides to serialise the resources.</p>
-<div class="highlight"><pre><span></span><code><span class="n">nf_sampler</span> <span class="o">=</span> <span class="n">Sampler</span><span class="p">(</span>
-    <span class="n">n_dim</span><span class="o">=</span><span class="n">n_dim</span><span class="p">,</span>
-    <span class="n">n_chains</span><span class="o">=</span><span class="n">n_chains</span><span class="p">,</span>
-    <span class="n">rng_key</span><span class="o">=</span><span class="n">rng_key</span><span class="p">,</span>
-    <span class="c1"># you can either supply the resources and strategies directly,</span>
-    <span class="c1"># which is prioritized over the resource-strategy bundles</span>
-    <span class="n">resources</span><span class="o">=</span><span class="n">resources</span><span class="p">,</span>
-    <span class="n">strategies</span><span class="o">=</span><span class="n">strategies</span><span class="p">,</span>
-    <span class="n">strategy_order</span><span class="o">=</span><span class="n">strategy_order</span><span class="p">,</span>
-    <span class="c1"># or you can supply the resource-strategy bundles</span>
-    <span class="n">resource_strategy_bundles</span><span class="o">=</span><span class="n">bundle</span><span class="p">,</span>
-<span class="p">)</span>
-</code></pre></div>
-<p>The main loop of <code>Sampler</code> is straightforward after initialisation: given the available resources, it iterates through the list of strategies, each of which takes the resources, performs some actions (such as taking local steps or training a normalising flow), and returns the updated resources.
-The <code>Sampler</code> supports early stopping: if a <code>State</code> resource sets an <code>early_stopped</code> flag during training, the main loop skips the remaining training strategies and jumps directly to the production phase.</p>
-<h3 id="resource-and-strategy">Resource and Strategy<a class="headerlink" href="#resource-and-strategy" title="Permanent link">¤</a></h3>
-<p>At the core of the flowMC API are the resource and strategy interfaces.
-Broadly speaking, resources are similar to data classes and strategies are similar to functions.</p>
-<p><strong>Resources</strong> store some attribute and can be manipulated, but should not have too many methods associated with them.
-For example, a buffer that stores the sampling results is a resource, a MALA kernel is a resource, and a normalising flow model is a resource.
-<strong>Strategies</strong> are functions that take in resources and return updated resources.
-For example, taking a local step requires two kinds of resources: a proposal distribution and the buffer where the samples are stored.</p>
-<p>If you are initialising the resources and strategies directly, you can do something like:</p>
-<div class="highlight"><pre><span></span><code><span class="n">resources</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"buffer"</span><span class="p">:</span> <span class="n">Buffer</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">n_chains</span><span class="p">,</span> <span class="n">n_steps</span><span class="p">,</span> <span class="n">n_dims</span><span class="p">),</span>
-    <span class="s2">"proposal"</span><span class="p">:</span> <span class="n">MALA</span><span class="p">(</span><span class="n">step_size</span><span class="p">),</span>
-    <span class="s2">"model"</span><span class="p">:</span> <span class="n">NormalizingFlow</span><span class="p">(</span><span class="n">model_parameters</span><span class="p">),</span>
-<span class="p">}</span>
+<p>A <code>ResourceStrategyBundle</code> provides the <code>resources</code>, <code>strategies</code> and <code>strategy_order</code> of a complete algorithm.
+The steps that the built-in bundles run are listed in <a href="../../notes/bundles/#sampling-loop-structure">Bundles</a>.</p>
+<h3 id="early-stopping-and-checkpoints">Early stopping and checkpoints<a class="headerlink" href="#early-stopping-and-checkpoints" title="Permanent link">¤</a></h3>
+<p>Both depend on a strategy named <code>"reset_steppers"</code>, which marks the end of the training phase:</p>
+<ul>
+<li><strong>Early stopping:</strong> once a strategy sets <code>"early_stopped"</code> to <code>True</code> in a <code>State</code>, the remaining strategies before <code>"reset_steppers"</code> are skipped.
+  If there is no <code>"reset_steppers"</code>, the run ends there.</li>
+<li><strong>Checkpoints:</strong> the sampler writes one at the end of a training loop, if at least <code>checkpoint_interval</code> seconds have passed since the last one.
+  It finds the loops from the names that repeat before <code>"reset_steppers"</code>, so a name may appear only once per loop.
+  If there is no <code>"reset_steppers"</code>, no checkpoint is written.</li>
+</ul>
+<p>A checkpoint does not store the attributes you add to your own strategy, so keep anything that must survive a restart in a resource.</p>
+<h2 id="adding-a-strategy">Adding a strategy<a class="headerlink" href="#adding-a-strategy" title="Permanent link">¤</a></h2>
+<p>Subclass <code>Strategy</code>, and return the random key, the resources and the chain positions from <code>__call__</code>, whether or not you changed them:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.strategy.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Strategy</span>
 
-<span class="n">strategies</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s2">"Strategy 1"</span><span class="p">:</span> <span class="n">Strategy1</span><span class="p">(),</span>
-    <span class="s2">"Strategy 2"</span><span class="p">:</span> <span class="n">Strategy2</span><span class="p">(),</span>
-<span class="p">}</span>
 
-<span class="n">strategy_order</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Strategy 1"</span><span class="p">,</span> <span class="s2">"Strategy 2"</span><span class="p">,</span> <span class="s2">"Strategy 1"</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">PrintLogProb</span><span class="p">(</span><span class="n">Strategy</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">buffer_name</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">buffer_name</span> <span class="o">=</span> <span class="n">buffer_name</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">rng_key</span><span class="p">,</span> <span class="n">resources</span><span class="p">,</span> <span class="n">initial_position</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+        <span class="n">log_prob</span> <span class="o">=</span> <span class="n">resources</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">buffer_name</span><span class="p">]</span><span class="o">.</span><span class="n">data</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Mean log density: </span><span class="si">{</span><span class="n">log_prob</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">rng_key</span><span class="p">,</span> <span class="n">resources</span><span class="p">,</span> <span class="n">initial_position</span>
 </code></pre></div>
-<p>This separation allows users to compose different strategies together.
-For example, a strategy can take in both a MALA kernel and a normalising flow model, and update the MALA step size using information from the flow — without that logic being hard-coded into either component.</p>
-<p>A good rule of thumb for deciding whether something should be a resource or a strategy: ask whether the new data structure/functionality is something that should be updated by other strategies.
-If yes, it should be a resource; if no, it should be a strategy.</p>
-<p>One extra criterion is JAX compatibility.
-Resources should be compatible with <code>jit</code>; strategies are not required to be.
-For example, a training loop that iterates over epochs and logs metadata does not need to be jitted — it should be a strategy.
-A neural network that runs on GPU during both sampling and training should be a resource.</p>
-<p>You can find the hyperparameters of a resource, a strategy, or a resource-strategy bundle in the <a href="../../api/flowMC/Sampler/">API docs</a>.</p>
-<h2 id="guiding-principles">Guiding principles<a class="headerlink" href="#guiding-principles" title="Permanent link">¤</a></h2>
-<h3 id="write-the-likelihood-function-in-jax">Write the likelihood function in JAX<a class="headerlink" href="#write-the-likelihood-function-in-jax" title="Permanent link">¤</a></h3>
-<p>If your likelihood is fully defined in <a href="https://github.com/jax-ml/jax">JAX</a>, there are a couple of benefits that compound with each other:</p>
-<ol>
-<li>JAX allows you to access the gradient of the likelihood function through automatic differentiation.
-   This enables gradient-based local samplers such as MALA and HMC, which handle high-dimensional problems more efficiently than gradient-free alternatives like Metropolis-Hastings.</li>
-<li>JAX uses <a href="https://www.tensorflow.org/xla">XLA</a> to compile and optimise code for GPUs and TPUs.
-   Multiple MCMC chains help speed up normalising flow training, and accelerators scale this further.</li>
-</ol>
-<p>Since version 0.4.0, flowMC requires likelihood functions to be compatible with JAX transformations.
-flowMC is designed to leverage GPU acceleration and machine learning methods, and rewriting a likelihood in JAX is often worthwhile on its own for the speedup alone.</p>
-<h3 id="parallelise-whenever-you-can">Parallelise whenever you can<a class="headerlink" href="#parallelise-whenever-you-can" title="Permanent link">¤</a></h3>
-<p>Resource and strategy design should centre on leveraging parallelisation.
-This is reflected by <code>n_chains</code> being a required parameter for the <code>Sampler</code> class — flowMC is designed to solve problems with complex geometry using adaptive sampling methods that benefit tremendously from multiple chains running in parallel.</p>
+<p><code>__init__</code> is required even if it does nothing.</p>
+<p>To use the strategy with a bundle, add it to <code>bundle.strategies</code> and put its name in <code>bundle.strategy_order</code>.
+Here it runs once, at the end:</p>
+<div class="highlight"><pre><span></span><code><span class="n">bundle</span><span class="o">.</span><span class="n">strategies</span><span class="p">[</span><span class="s2">"print_log_prob"</span><span class="p">]</span> <span class="o">=</span> <span class="n">PrintLogProb</span><span class="p">(</span><span class="s2">"log_prob_production"</span><span class="p">)</span>
+<span class="n">bundle</span><span class="o">.</span><span class="n">strategy_order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"print_log_prob"</span><span class="p">)</span>
+</code></pre></div>
+<p>The <a href="../../tutorials/custom_strategy/">Custom Sampling Strategy</a> tutorial builds a sampler from its own resources and strategies, without a bundle.</p>
 
 
 

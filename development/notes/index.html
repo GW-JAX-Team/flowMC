@@ -22,7 +22,7 @@
         <link rel="prev" href="../how-to/reduce_gpu_memory/">
       
       
-        <link rel="next" href="./architecture/">
+        <link rel="next" href="./bundles/">
       
       
         
@@ -1096,33 +1096,6 @@
   
   
     <li class="md-nav__item">
-      <a href="./architecture/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Architecture
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-                
-              
-                
-                  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="./bundles/" class="md-nav__link">
         
   
@@ -1242,6 +1215,33 @@
     
   
   Development
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dev/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Architecture
 
     
   </span>
@@ -2912,9 +2912,8 @@
 
 
 <h1 id="technical-notes">Technical Notes<a class="headerlink" href="#technical-notes" title="Permanent link">¤</a></h1>
-<p>These notes describe how flowMC is designed and what each of its built-in options does.</p>
+<p>These notes describe the built-in bundles and what each of their options does.</p>
 <ul>
-<li><strong><a href="architecture/">Architecture</a></strong> — How flowMC is designed internally: the resource-strategy API, the <code>Sampler</code> control loop, and the guiding principles behind the design.</li>
 <li><strong><a href="bundles/">Bundles</a></strong> — Reference for the built-in resource-strategy bundles (<code>RQSpline_MALA</code>, <code>RQSpline_HMC</code>, <code>RQSpline_GRW</code>, and their parallel-tempering variants).
   Explains what each bundle does, when to choose it, and the structure of the training and production sampling loops.</li>
 <li><strong><a href="hyperparameters/">Hyperparameter Reference</a></strong> — Complete reference for every constructor parameter across all bundles, organised into categories (required, local sampler, normalising flow, training, execution, early stopping, parallel tempering).</li>

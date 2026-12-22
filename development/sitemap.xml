@@ -121,6 +121,9 @@
         <loc>https://gw-jax-team.github.io/flowMC/development/dev/</loc>
       </url>
       <url>
+        <loc>https://gw-jax-team.github.io/flowMC/development/dev/architecture/</loc>
+      </url>
+      <url>
         <loc>https://gw-jax-team.github.io/flowMC/development/guides/</loc>
       </url>
       <url>
@@ -140,9 +143,6 @@
       </url>
       <url>
         <loc>https://gw-jax-team.github.io/flowMC/development/notes/</loc>
-      </url>
-      <url>
-        <loc>https://gw-jax-team.github.io/flowMC/development/notes/architecture/</loc>
       </url>
       <url>
         <loc>https://gw-jax-team.github.io/flowMC/development/notes/bundles/</loc>
