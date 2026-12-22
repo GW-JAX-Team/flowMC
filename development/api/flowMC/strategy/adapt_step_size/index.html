@@ -3569,7 +3569,7 @@ dimension's effective step is proportional to its posterior scale.  The geometri
 of the step sizes is preserved, so this strategy controls the <em>shape</em> of the step size
 vector while <code>AdaptStepSize</code> continues to control its <em>global scale</em>.</p>
 <p>The positions buffer is fully overwritten every training loop (written from offset 0),
-so all stored positions are already from the most recent loop — no burn-in bias.
+so all stored positions are already from the most recent loop, with no burn-in bias.
 Pass <code>window=n_local_steps // local_thinning</code> so the window covers exactly one
 training loop's worth of stored positions.  The fixed shape limits the array that
 enters the JIT-compiled variance kernel, keeping per-call runtime low.</p>
