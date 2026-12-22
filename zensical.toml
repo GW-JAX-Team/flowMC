@@ -32,12 +32,12 @@ nav = [
     ]},
     {"Technical Notes" = [
         "notes/index.md",
-        {"Architecture" = "notes/architecture.md"},
         {"Bundles" = "notes/bundles.md"},
         {"Hyperparameter Reference" = "notes/hyperparameters.md"},
     ]},
     {"Development" = [
         "dev/index.md",
+        {"Architecture" = "dev/architecture.md"},
     ]},
     {"FAQ" = "FAQ.md"},
     {"Citing flowMC" = "citing.md"},
