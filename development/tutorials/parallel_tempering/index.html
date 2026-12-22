@@ -3091,7 +3091,7 @@ We first sample it with MALA alone, running 5 chains for 1000 steps.</p>
 <h2 id="adding-parallel-tempering">Adding parallel tempering<a class="headerlink" href="#adding-parallel-tempering" title="Permanent link">¤</a></h2>
 <p>The MALA chains rarely leave the mode they are in, so most samples sit in the modes where the chains started.
 Parallel tempering also runs chains at higher temperatures, where the target is flatter and chains move between modes more easily.
-After the local steps, chains at neighbouring temperatures swap positions, so the chains at temperature 1 can jump between modes.</p>
+After the local steps, chains at neighboring temperatures swap positions, so the chains at temperature 1 can jump between modes.</p>
 <p>The cell below sets up MALA again to store 1000 steps per chain, in 100 loops of 10 steps so that the tempering strategies can run between them.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
 
@@ -3137,8 +3137,8 @@ After the local steps, chains at neighbouring temperatures swap positions, so th
 <p>The cell below defines the resources and strategies for parallel tempering.
 <code>TemperedPDF</code> takes the log-likelihood and the log-prior, and tempers only the likelihood: at temperature <span class="arithmatex">\(T\)</span> it evaluates <span class="arithmatex">\(\log \mathcal{L}(x) / T + \log \pi(x)\)</span>.
 Here the prior is flat, so the log-prior is 0.
-<code>ParallelTempering</code> takes <code>n_steps</code> MALA steps at every temperature, without storing them, and then swaps positions between neighbouring temperatures.
-<code>AdaptTemperatures</code> then moves the intermediate temperatures towards equal swap acceptance between neighbours.</p>
+<code>ParallelTempering</code> takes <code>n_steps</code> MALA steps at every temperature, without storing them, and then swaps positions between neighboring temperatures.
+<code>AdaptTemperatures</code> then moves the intermediate temperatures towards equal swap acceptance between neighbors.</p>
 <div class="highlight"><pre><span></span><code><span class="n">key</span><span class="p">,</span> <span class="n">subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
 <span class="n">tempered_logpdf</span> <span class="o">=</span> <span class="n">TemperedPDF</span><span class="p">(</span>
     <span class="n">target_dual_moon</span><span class="p">,</span>

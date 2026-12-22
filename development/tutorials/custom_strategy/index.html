@@ -2989,11 +2989,11 @@
 <li>In training phase<ol>
 <li>Sample with local sampler</li>
 <li>Adapt the local sampler step size</li>
-<li>Train normalising flow with the samples</li>
+<li>Train normalizing flow with the samples</li>
 <li>Sample with global sampler</li>
 </ol>
 </li>
-<li>Freeze the normalising flow and the local sampler step size</li>
+<li>Freeze the normalizing flow and the local sampler step size</li>
 <li>In production phase<ol>
 <li>Sample with local sampler</li>
 <li>Sample with global sampler</li>
@@ -3019,7 +3019,7 @@ This notebook builds one to sample a normal distribution when the chains start f
 </code></pre></div>
 <h2 id="using-only-random-walk-gaussian-proposal">Using only random walk Gaussian proposal<a class="headerlink" href="#using-only-random-walk-gaussian-proposal" title="Permanent link">¤</a></h2>
 <p>To begin with, let's consider a simple case where we only use random walk Gaussian proposal to sample from the target distribution.
-We need to initialise the resources, which includes the random walk Gaussian proposal and the buffers we wish to store the relevant information, as well as the strategy which is taking serial steps using the proposal and updating the buffers.</p>
+We need to initialize the resources, which includes the random walk Gaussian proposal and the buffers we wish to store the relevant information, as well as the strategy which is taking serial steps using the proposal and updating the buffers.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Defining hyperparameters</span>
 
 <span class="n">n_chains</span> <span class="o">=</span> <span class="mi">5</span>
@@ -3074,8 +3074,8 @@ We need to initialise the resources, which includes the random walk Gaussian pro
     <span class="n">strategy_order</span><span class="o">=</span><span class="p">[</span><span class="s2">"take_serial_step"</span><span class="p">],</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Now let's consider the scenario where the initialisation is very off from the true distribution, so the sampler may spend a lot of time travelling from the tail of the distribution to the most probable set.
-To do this, instead of initialising with a unit Gaussian centred at 0, we initialise with a unit Gaussian centred at 100.</p>
+<p>Now let's consider the scenario where the initialization is very off from the true distribution, so the sampler may spend a lot of time traveling from the tail of the distribution to the most probable set.
+To do this, instead of initializing with a unit Gaussian centered at 0, we initialize with a unit Gaussian centered at 100.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
 <span class="n">rng_key</span><span class="p">,</span> <span class="n">subkey</span> <span class="o">=</span> <span class="n">jax</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">rng_key</span><span class="p">)</span>
@@ -3095,9 +3095,9 @@ To do this, instead of initialising with a unit Gaussian centred at 0, we initia
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
 <p><img alt="png" src="../custom_strategy_files/custom_strategy_5_0.png" /></p>
-<p>The plot shows the chains starting near 100 and random-walking towards the target, a standard normal centred at 0.
+<p>The plot shows the chains starting near 100 and random-walking towards the target, a standard normal centered at 0.
 After 200 steps they are still around 40 to 50, so they have not "burned in" yet.</p>
-<p>Now instead of only running the proposal kernel, we add an optimisation phase before the sampling to move the initialisation closer to the true distribution.</p>
+<p>Now instead of only running the proposal kernel, we add an optimization phase before the sampling to move the initialization closer to the true distribution.</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Defining hyperparameters for optimization</span>
 
 <span class="n">n_opt_steps</span> <span class="o">=</span> <span class="mi">50</span>
@@ -3168,8 +3168,8 @@ After 200 steps they are still around 40 to 50, so they have not "burned in" yet
 </code></pre></div>
 <p><img alt="png" src="../custom_strategy_files/custom_strategy_7_0.png" /></p>
 <p>Now the samples are much closer to the target distribution.
-The optimisation overshoots a little, so the chains start at negative values down to about -4, because its learning rate, <code>3</code>, is fairly large.
-A smaller learning rate with more optimisation steps gives a better result.</p>
+The optimization overshoots a little, so the chains start at negative values down to about -4, because its learning rate, <code>3</code>, is fairly large.
+A smaller learning rate with more optimization steps gives a better result.</p>
 
 
 

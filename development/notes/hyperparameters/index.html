@@ -1186,7 +1186,7 @@
   <a href="#local-sampler-mala" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Local sampler — MALA
+        Local sampler: MALA
       </span>
     </span>
   </a>
@@ -1197,7 +1197,7 @@
   <a href="#local-sampler-hmc" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Local sampler — HMC
+        Local sampler: HMC
       </span>
     </span>
   </a>
@@ -1208,7 +1208,7 @@
   <a href="#local-sampler-gaussian-random-walk" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Local sampler — Gaussian random walk
+        Local sampler: Gaussian random walk
       </span>
     </span>
   </a>
@@ -3592,7 +3592,7 @@
   <a href="#local-sampler-mala" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Local sampler — MALA
+        Local sampler: MALA
       </span>
     </span>
   </a>
@@ -3603,7 +3603,7 @@
   <a href="#local-sampler-hmc" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Local sampler — HMC
+        Local sampler: HMC
       </span>
     </span>
   </a>
@@ -3614,7 +3614,7 @@
   <a href="#local-sampler-gaussian-random-walk" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Local sampler — Gaussian random walk
+        Local sampler: Gaussian random walk
       </span>
     </span>
   </a>
@@ -4283,7 +4283,7 @@ Click any parameter name to jump to its description.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="local-sampler-mala">Local sampler — MALA<a class="headerlink" href="#local-sampler-mala" title="Permanent link">¤</a></h2>
+<h2 id="local-sampler-mala">Local sampler: MALA<a class="headerlink" href="#local-sampler-mala" title="Permanent link">¤</a></h2>
 <table>
 <thead>
 <tr>
@@ -4315,7 +4315,7 @@ Click any parameter name to jump to its description.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="local-sampler-hmc">Local sampler — HMC<a class="headerlink" href="#local-sampler-hmc" title="Permanent link">¤</a></h2>
+<h2 id="local-sampler-hmc">Local sampler: HMC<a class="headerlink" href="#local-sampler-hmc" title="Permanent link">¤</a></h2>
 <table>
 <thead>
 <tr>
@@ -4357,7 +4357,7 @@ Click any parameter name to jump to its description.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="local-sampler-gaussian-random-walk">Local sampler — Gaussian random walk<a class="headerlink" href="#local-sampler-gaussian-random-walk" title="Permanent link">¤</a></h2>
+<h2 id="local-sampler-gaussian-random-walk">Local sampler: Gaussian random walk<a class="headerlink" href="#local-sampler-gaussian-random-walk" title="Permanent link">¤</a></h2>
 <table>
 <thead>
 <tr>
@@ -4557,10 +4557,10 @@ Click any parameter name to jump to its description.</p>
 <hr />
 <h2 id="required-parameters">Required parameters<a class="headerlink" href="#required-parameters" title="Permanent link">¤</a></h2>
 <h3 id="rng_key">rng_key<a class="headerlink" href="#rng_key" title="Permanent link">¤</a></h3>
-<p>A JAX PRNG key used to initialise the normalizing flow weights.</p>
+<p>A JAX PRNG key used to initialize the normalizing flow weights.</p>
 <h3 id="n_chains">n_chains<a class="headerlink" href="#n_chains" title="Permanent link">¤</a></h3>
 <p>Number of parallel chains.
-The algorithm parallelises all chains simultaneously via <code>vmap</code>, so the performance benefit saturates once the chains fill the available hardware threads.
+The algorithm parallelizes all chains simultaneously via <code>vmap</code>, so the performance benefit saturates once the chains fill the available hardware threads.
 More chains give a better picture of the global landscape, which helps train the normalizing flow faster and reduces the chance of mode collapse.</p>
 <h3 id="n_dims">n_dims<a class="headerlink" href="#n_dims" title="Permanent link">¤</a></h3>
 <p>Dimensionality of the parameter space.
@@ -4579,7 +4579,7 @@ These are independent-MH moves drawn from the current flow, so they are most eff
 During each cycle the local sampler runs, the flow is trained on the accumulated samples, and the global proposer runs.
 Increasing this gives the flow more opportunities to improve, at the cost of a longer warmup.</p>
 <h3 id="n_production_loops">n_production_loops<a class="headerlink" href="#n_production_loops" title="Permanent link">¤</a></h3>
-<p>Number of local–global cycles to run in the production phase.
+<p>Number of local-global cycles to run in the production phase.
 The flow is not updated during production, so detailed balance is restored and standard MCMC convergence diagnostics apply.
 Production samples are stored, thinned by <code>local_thinning</code> and <code>global_thinning</code>.</p>
 <h3 id="n_epochs">n_epochs<a class="headerlink" href="#n_epochs" title="Permanent link">¤</a></h3>
@@ -4631,7 +4631,7 @@ Adaptation is disabled during the production phase.</p>
 <p>A <code>dict[int, tuple[float, float]]</code> mapping dimension indices to <code>(lower, upper)</code> bounds for periodic dimensions.
 Default <code>None</code> (no periodic dimensions).
 Proposals in periodic dimensions are automatically wrapped into <code>[lower, upper]</code>.</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># e.g. dim 0 is periodic on [0, 2π] and dim 2 on [-1, 1]</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># e.g. dim 0 is periodic on [0, 2*pi] and dim 2 on [-1, 1]</span>
 <span class="n">periodic</span> <span class="o">=</span> <span class="p">{</span><span class="mi">0</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">6.283</span><span class="p">),</span> <span class="mi">2</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)}</span>
 </code></pre></div>
 <hr />
@@ -4682,7 +4682,7 @@ Use this when vmapping over all chains simultaneously exceeds device memory.</p>
 <h3 id="local_thinning">local_thinning<a class="headerlink" href="#local_thinning" title="Permanent link">¤</a></h3>
 <p>Store every <code>local_thinning</code>-th position from the local sampler.
 Default <code>1</code> (store all).
-All <code>n_local_steps</code> are always executed — thinning only controls which steps are written to the buffer.
+All <code>n_local_steps</code> are always executed; thinning only controls which steps are written to the buffer.
 If <code>local_thinning</code> does not divide <code>n_local_steps</code>, the remaining steps at the end of each loop are executed but not stored.
 Increasing it reduces memory and the number of training samples available to the normalizing flow, but also reduces autocorrelation in the stored samples.
 The acceptance rate stored per slot is the mean over the corresponding thinning window.
@@ -4740,11 +4740,11 @@ The temperatures start spaced linearly between 1 and <code>max_temperature</code
 With <a href="#adapt_temperatures"><code>adapt_temperatures</code></a>, the intermediate temperatures are adapted during training and the highest stays at <code>max_temperature</code>.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.</p>
 <h3 id="n_tempered_steps">n_tempered_steps<a class="headerlink" href="#n_tempered_steps" title="Permanent link">¤</a></h3>
-<p>Number of local steps taken at every temperature in each loop, before the swap attempts between neighbouring temperatures.
+<p>Number of local steps taken at every temperature in each loop, before the swap attempts between neighboring temperatures.
 Default <code>-1</code>, which is interpreted as equal to <code>n_local_steps</code>.</p>
 <h3 id="adapt_temperatures">adapt_temperatures<a class="headerlink" href="#adapt_temperatures" title="Permanent link">¤</a></h3>
 <p>Default <code>True</code>.
-During training, the intermediate temperatures move toward equal swap acceptance between neighbouring levels, with the lowest at 1 and the highest at <code>max_temperature</code>, and the ladder stays fixed during production.</p>
+During training, the intermediate temperatures move toward equal swap acceptance between neighboring levels, with the lowest at 1 and the highest at <code>max_temperature</code>, and the ladder stays fixed during production.</p>
 
 
 

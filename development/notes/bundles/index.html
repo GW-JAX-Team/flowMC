@@ -3270,7 +3270,7 @@ The constructor accepts all <code>RQSpline_HMC_Bundle</code> parameters plus the
 </code></pre></div>
 <hr />
 <h2 id="rqspline_grw_bundle">RQSpline_GRW_Bundle<a class="headerlink" href="#rqspline_grw_bundle" title="Permanent link">¤</a></h2>
-<p>Uses a <strong>Gaussian random walk</strong> (Metropolis–Hastings) as the local sampler.
+<p>Uses a <strong>Gaussian random walk</strong> (Metropolis-Hastings) as the local sampler.
 No gradient is required, making this the right choice when <code>logpdf</code> is not differentiable.
 The optimal acceptance rate for a Gaussian random walk is ~23%.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">flowMC.resource_strategy_bundle.RQSpline_GRW</span><span class="w"> </span><span class="kn">import</span> <span class="n">RQSpline_GRW_Bundle</span>
@@ -3295,10 +3295,10 @@ The optimal acceptance rate for a Gaussian random walk is ~23%.</p>
 </code></pre></div>
 <hr />
 <h2 id="sampling-loop-structure">Sampling loop structure<a class="headerlink" href="#sampling-loop-structure" title="Permanent link">¤</a></h2>
-<p>Every bundle organises sampling into a <strong>training phase</strong> followed by a <strong>production phase</strong>.</p>
+<p>Every bundle organizes sampling into a <strong>training phase</strong> followed by a <strong>production phase</strong>.</p>
 <p><strong>Training phase</strong> (<code>n_training_loops</code> iterations):</p>
 <ol>
-<li>(PT bundles) Take local steps at every temperature and attempt swaps between neighbouring temperatures, then (optional) adapt the temperature ladder</li>
+<li>(PT bundles) Take local steps at every temperature and attempt swaps between neighboring temperatures, then (optional) adapt the temperature ladder</li>
 <li>Run <code>n_local_steps</code> local MCMC steps per chain</li>
 <li>(Optional) Adapt the local step size</li>
 <li>Train the normalizing flow for <code>n_epochs</code> on accumulated samples</li>
@@ -3312,7 +3312,7 @@ The optimal acceptance rate for a Gaussian random walk is ~23%.</p>
 <li>Run <code>n_global_steps</code> NF proposal steps per chain</li>
 </ol>
 <p>The flow is not updated during the production phase, so detailed balance is restored and standard MCMC convergence diagnostics can be applied safely.</p>
-<p>Early stopping can terminate the training phase early once the global acceptance rate has stabilised; see <a href="../hyperparameters/#early_stopping"><code>early_stopping</code></a>.</p>
+<p>Early stopping can terminate the training phase early once the global acceptance rate has stabilized; see <a href="../hyperparameters/#early_stopping"><code>early_stopping</code></a>.</p>
 
 
 
