@@ -654,23 +654,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Tutorials
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -686,59 +669,6 @@
   
 
       </a>
-      
-        
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#a-step-by-step-example" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        A Step-by-Step Example
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#parallel-tempering" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Parallel Tempering
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#custom-strategy-composition" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Custom Strategy Composition
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -2951,11 +2881,6 @@
                       
                     
                     
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -2967,47 +2892,6 @@
   
     
   
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#a-step-by-step-example" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        A Step-by-Step Example
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#parallel-tempering" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Parallel Tempering
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#custom-strategy-composition" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Custom Strategy Composition
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
   
 </nav>
                   </div>
@@ -3028,21 +2912,13 @@
 
 
 <h1 id="tutorials">Tutorials<a class="headerlink" href="#tutorials" title="Permanent link">¤</a></h1>
-<p>These tutorials walk you through flowMC from first principles to advanced customization.
-They are ordered from simplest to most involved — if you are new to flowMC, start with the dual moon example.</p>
-<hr />
-<h2 id="a-step-by-step-example"><a href="dualmoon">A Step-by-Step Example</a><a class="headerlink" href="#a-step-by-step-example" title="Permanent link">¤</a></h2>
-<p>The canonical flowMC example.
-Sample a 5-dimensional multi-modal "dual moon" distribution using the high-level <code>RQSpline_MALA_Bundle</code>, which pairs a MALA local kernel with a Masked Coupling RQSpline normalising flow as a learned global proposal.
-Covers the full workflow: defining a log-probability function, configuring the sampler, running it, and diagnosing convergence with loss curves, acceptance rates, and R-hat.</p>
-<hr />
-<h2 id="parallel-tempering"><a href="parallel_tempering">Parallel Tempering</a><a class="headerlink" href="#parallel-tempering" title="Permanent link">¤</a></h2>
-<p>Demonstrates why standard local kernels struggle with well-separated modes and how parallel tempering (replica exchange MCMC) overcomes this.
-Builds a parallel tempering sampler from scratch using the low-level resource-strategy API, then contrasts it with the convenience <code>RQSpline_MALA_PT_Bundle</code>.</p>
-<hr />
-<h2 id="custom-strategy-composition"><a href="custom_strategy">Custom Strategy Composition</a><a class="headerlink" href="#custom-strategy-composition" title="Permanent link">¤</a></h2>
-<p>Shows the flexibility of the resource-strategy interface by composing a custom pipeline that prepends an Adam optimization phase to a random-walk MCMC kernel.
-A useful pattern when chains are initialized far from the high-probability region.</p>
+<p>Complete worked examples, from simplest to most involved.
+If you are new to flowMC, start with the first one.</p>
+<ul>
+<li><strong><a href="dualmoon">Step-by-Step Example</a></strong> — A complete run on a five-dimensional distribution with several modes: defining the target, sampling with <code>RQSpline_MALA_Bundle</code>, and checking the result with the training loss, acceptance rates, and <span class="arithmatex">\(\hat{R}\)</span>.</li>
+<li><strong><a href="parallel_tempering">Parallel Tempering</a></strong> — How MALA chains get stuck in separate modes, and how to add parallel tempering by hand or with <code>RQSpline_MALA_PT_Bundle</code>.</li>
+<li><strong><a href="custom_strategy">Custom Sampling Strategy</a></strong> — Building your own strategy: an optimization phase before sampling, for chains that start far from the target.</li>
+</ul>
 
 
 
