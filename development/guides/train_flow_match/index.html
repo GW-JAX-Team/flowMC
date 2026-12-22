@@ -873,6 +873,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Training Flow Matching Models
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -888,6 +905,70 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building the model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Training
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sampling
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluating-the-density" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluating the density
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -2881,6 +2962,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -2892,6 +2978,58 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building the model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#training" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Training
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sampling" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sampling
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#evaluating-the-density" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Evaluating the density
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -2912,6 +3050,17 @@
 
 
 <h1 id="training-flow-matching-models">Training Flow Matching Models<a class="headerlink" href="#training-flow-matching-models" title="Permanent link">¤</a></h1>
+<p>This guide trains a flow matching model on a two-dimensional toy dataset, draws samples from it and evaluates its density.</p>
+<p>A flow matching model learns a velocity field <span class="arithmatex">\(v(x, t)\)</span> that carries points from a standard normal distribution at <span class="arithmatex">\(t = 0\)</span> to the data distribution at <span class="arithmatex">\(t = 1\)</span>.
+The built-in bundles use an RQSpline flow instead, so you build and train a flow matching model yourself.</p>
+<h2 id="building-the-model">Building the model<a class="headerlink" href="#building-the-model" title="Permanent link">¤</a></h2>
+<p>A <code>FlowMatchingModel</code> has two parts:</p>
+<ul>
+<li><code>Solver</code> holds the network for the velocity field and integrates it over time.
+  The network takes the position and the time, so for <code>n_dims</code> dimensions its first layer has size <code>n_dims + 1</code> and its last layer has size <code>n_dims</code>.</li>
+<li><code>Path</code> sets how a noise point <span class="arithmatex">\(x_0\)</span> is joined to a data point <span class="arithmatex">\(x_1\)</span>.
+  With <code>CondOTScheduler</code>, the path is the straight line <span class="arithmatex">\(x_t = (1 - t) x_0 + t x_1\)</span>.</li>
+</ul>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">jax</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">jax.numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">jnp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.datasets</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_moons</span>
@@ -2943,7 +3092,14 @@
 <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
-<p><img alt="png" src="../train_flow_match_files/train_flow_match_1_0.png" /></p>
+<p><img alt="png" src="../train_flow_match_files/train_flow_match_2_0.png" /></p>
+<h2 id="training">Training<a class="headerlink" href="#training" title="Permanent link">¤</a></h2>
+<p><code>train</code> takes a tuple of noise points, data points and times, with one row per training example.
+It scales each dimension of the data to zero mean and unit variance, then fits the network to the velocity <span class="arithmatex">\(x_1 - x_0\)</span> along each path.
+The loss is the mean squared error of that velocity.
+It does not reach zero even for a perfect model, because paths with different velocities pass through the same point.</p>
+<p>Here <code>batch_size</code> equals the number of data points, so each epoch is one optimizer step.
+<code>train</code> returns the model with the lowest training loss.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">optax</span>  <span class="c1"># Optimizers</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">equinox</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">eqx</span>  <span class="c1"># Equinox</span>
 
@@ -2964,6 +3120,9 @@
 </code></pre></div>
 <pre><code>Training NF, current loss: 1.366: 100%|██████████| 5000/5000 [00:37&lt;00:00, 131.86it/s]
 </code></pre>
+<h2 id="sampling">Sampling<a class="headerlink" href="#sampling" title="Permanent link">¤</a></h2>
+<p><code>sample</code> draws points from the standard normal distribution, moves them along the learned velocity field from <span class="arithmatex">\(t = 0\)</span> to <span class="arithmatex">\(t = 1\)</span>, and scales them back to the units of the data.
+A smaller step size <code>dt</code> integrates the field more accurately but takes longer.</p>
 <div class="highlight"><pre><span></span><code><span class="n">sampled_data</span> <span class="o">=</span> <span class="n">trained_model</span><span class="o">.</span><span class="n">sample</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">10000</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
     <span class="n">sampled_data</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">sampled_data</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">s</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"sampled data"</span>
@@ -2971,7 +3130,10 @@
 <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
-<p><img alt="png" src="../train_flow_match_files/train_flow_match_3_0.png" /></p>
+<p><img alt="png" src="../train_flow_match_files/train_flow_match_6_0.png" /></p>
+<h2 id="evaluating-the-density">Evaluating the density<a class="headerlink" href="#evaluating-the-density" title="Permanent link">¤</a></h2>
+<p><code>log_prob</code> integrates the velocity field backwards from <span class="arithmatex">\(t = 1\)</span> to <span class="arithmatex">\(t = 0\)</span> and returns the normalized log-density of a single point.
+Use <code>eqx.filter_vmap</code> to evaluate many points.</p>
 <div class="highlight"><pre><span></span><code><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">mgrid</span><span class="p">[</span><span class="o">-</span><span class="mf">1.5</span><span class="p">:</span><span class="mf">2.5</span><span class="p">:</span><span class="mi">200</span><span class="n">j</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0</span><span class="p">:</span><span class="mf">1.5</span><span class="p">:</span><span class="mi">125</span><span class="n">j</span><span class="p">]</span>
 <span class="n">grid</span> <span class="o">=</span> <span class="n">jnp</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span><span class="n">x</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="n">y</span><span class="o">.</span><span class="n">ravel</span><span class="p">()],</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">log_prob</span> <span class="o">=</span> <span class="n">eqx</span><span class="o">.</span><span class="n">filter_vmap</span><span class="p">(</span><span class="n">trained_model</span><span class="o">.</span><span class="n">log_prob</span><span class="p">)(</span><span class="n">grid</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
@@ -2988,7 +3150,7 @@
 <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </code></pre></div>
-<p><img alt="png" src="../train_flow_match_files/train_flow_match_4_0.png" /></p>
+<p><img alt="png" src="../train_flow_match_files/train_flow_match_8_0.png" /></p>
 
 
 
