@@ -17,7 +17,7 @@ Click any parameter name to jump to its description.
 | [`n_production_loops`](#n_production_loops) | Number of production phase loops |
 | [`n_epochs`](#n_epochs) | Training epochs per loop |
 
-## Local sampler — MALA
+## Local sampler: MALA
 
 | Parameter | Default | Description |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Click any parameter name to jump to its description.
 | [`adapt_step_size_per_dim`](#adapt_step_size_per_dim) | `True` | Auto-adapt per-dimension step sizes |
 | [`periodic`](#periodic) | `None` | Periodic dimensions |
 
-## Local sampler — HMC
+## Local sampler: HMC
 
 | Parameter | Default | Description |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Click any parameter name to jump to its description.
 | [`adapt_step_size_per_dim`](#adapt_step_size_per_dim) | `True` | Auto-adapt per-dimension step sizes |
 | [`periodic`](#periodic) | `None` | Periodic dimensions |
 
-## Local sampler — Gaussian random walk
+## Local sampler: Gaussian random walk
 
 | Parameter | Default | Description |
 | --- | --- | --- |
@@ -98,12 +98,12 @@ Click any parameter name to jump to its description.
 
 ### rng_key
 
-A JAX PRNG key used to initialise the normalizing flow weights.
+A JAX PRNG key used to initialize the normalizing flow weights.
 
 ### n_chains
 
 Number of parallel chains.
-The algorithm parallelises all chains simultaneously via `vmap`, so the performance benefit saturates once the chains fill the available hardware threads.
+The algorithm parallelizes all chains simultaneously via `vmap`, so the performance benefit saturates once the chains fill the available hardware threads.
 More chains give a better picture of the global landscape, which helps train the normalizing flow faster and reduces the chance of mode collapse.
 
 ### n_dims
@@ -134,7 +134,7 @@ Increasing this gives the flow more opportunities to improve, at the cost of a l
 
 ### n_production_loops
 
-Number of local–global cycles to run in the production phase.
+Number of local-global cycles to run in the production phase.
 The flow is not updated during production, so detailed balance is restored and standard MCMC convergence diagnostics apply.
 Production samples are stored, thinned by `local_thinning` and `global_thinning`.
 
@@ -208,7 +208,7 @@ Default `None` (no periodic dimensions).
 Proposals in periodic dimensions are automatically wrapped into `[lower, upper]`.
 
 ```python
-# e.g. dim 0 is periodic on [0, 2π] and dim 2 on [-1, 1]
+# e.g. dim 0 is periodic on [0, 2*pi] and dim 2 on [-1, 1]
 periodic = {0: (0.0, 6.283), 2: (-1.0, 1.0)}
 ```
 
@@ -285,7 +285,7 @@ Use this when vmapping over all chains simultaneously exceeds device memory.
 
 Store every `local_thinning`-th position from the local sampler.
 Default `1` (store all).
-All `n_local_steps` are always executed — thinning only controls which steps are written to the buffer.
+All `n_local_steps` are always executed; thinning only controls which steps are written to the buffer.
 If `local_thinning` does not divide `n_local_steps`, the remaining steps at the end of each loop are executed but not stored.
 Increasing it reduces memory and the number of training samples available to the normalizing flow, but also reduces autocorrelation in the stored samples.
 The acceptance rate stored per slot is the mean over the corresponding thinning window.
@@ -371,10 +371,10 @@ A larger value allows more prior-like exploration but reduces the swap acceptanc
 
 ### n_tempered_steps
 
-Number of local steps taken at every temperature in each loop, before the swap attempts between neighbouring temperatures.
+Number of local steps taken at every temperature in each loop, before the swap attempts between neighboring temperatures.
 Default `-1`, which is interpreted as equal to `n_local_steps`.
 
 ### adapt_temperatures
 
 Default `True`.
-During training, the intermediate temperatures move toward equal swap acceptance between neighbouring levels, with the lowest at 1 and the highest at `max_temperature`, and the ladder stays fixed during production.
+During training, the intermediate temperatures move toward equal swap acceptance between neighboring levels, with the lowest at 1 and the highest at `max_temperature`, and the ladder stays fixed during production.
