@@ -1,9 +1,7 @@
 import logging
-from typing import Self
 
 import jax
 import jax.numpy as jnp
-import numpy as np
 from jaxtyping import Array, Float
 
 from flowMC.resource.base import Resource
@@ -16,7 +14,7 @@ class Buffer(Resource):
 
     Attributes:
         name (str): Name of the buffer.
-        data (Float[Array, "..."]): Underlying data array, initialised to ``-inf``.
+        data (Float[Array, "..."]): Underlying data array, initialized to ``-inf``.
         cursor (int): Current write offset along ``cursor_dim``.
         cursor_dim (int): Dimension along which ``update_buffer`` writes.
     """
@@ -68,29 +66,3 @@ class Buffer(Resource):
             f"Buffer: {self.name} with shape {self.data.shape} and cursor"
             f" {self.cursor} at dimension {self.cursor_dim}"
         )
-
-    def get_distribution(self, n_bins: int = 100) -> tuple:
-        """Compute a histogram of the flattened buffer data.
-
-        Args:
-            n_bins (int): Number of histogram bins. Defaults to 100.
-
-        Returns:
-            tuple: ``(counts, bin_edges)`` as returned by ``numpy.histogram``.
-        """
-        return np.histogram(self.data.flatten(), bins=n_bins)
-
-    def save_resource(self, path: str):
-        np.savez(
-            path + self.name,
-            name=self.name,
-            data=self.data,
-        )
-
-    def load_resource(self, path: str) -> Self:
-        with np.load(path) as data:
-            name = str(data["name"])
-            buffer = jnp.asarray(data["data"])
-        result = type(self)(name, buffer.shape, self.cursor_dim)
-        result.data = buffer
-        return result

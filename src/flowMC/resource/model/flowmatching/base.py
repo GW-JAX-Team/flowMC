@@ -64,7 +64,7 @@ class Solver(eqx.Module):
         return sols
 
     def log_prob(self, x1: Float[Array, " n_dims"], dt: float = 1e-1) -> FloatScalar:
-        """Compute the log probability of the initial condition x1.
+        """Compute the log probability of a sample x1.
         This solves the ODE backward, i.e. from the posterior to the prior.
         """
 
@@ -97,15 +97,9 @@ class Solver(eqx.Module):
                 raise RuntimeError("Diffrax did not save any solution values")
             return sol.ys
 
-        _x0, log_p = solve_ode(x1, dt)
-        return (
-            logpdf(
-                x1,
-                mean=self.model.n_output * jnp.zeros(self.model.n_output),
-                cov=jnp.eye(self.model.n_output),
-            )
-            + log_p
-        )
+        x0, log_p = solve_ode(x1, dt)
+        n_dims = self.model.n_output
+        return logpdf(x0[-1], mean=jnp.zeros(n_dims), cov=jnp.eye(n_dims)) + log_p[-1]
 
 
 class Scheduler:
@@ -326,19 +320,7 @@ class FlowMatchingModel(eqx.Module, Resource):
                 best_loss = loss_values[epoch]
             if verbose:
                 assert isinstance(pbar, tqdm)
-                if num_epochs > 10:
-                    if epoch % int(num_epochs / 10) == 0:
-                        pbar.set_description(f"Training NF, current loss: {value:.3f}")
-                else:
-                    if epoch == num_epochs:
-                        pbar.set_description(f"Training NF, current loss: {value:.3f}")
+                if epoch % max(1, num_epochs // 10) == 0 or epoch == num_epochs - 1:
+                    pbar.set_description(f"Training NF, current loss: {value:.3f}")
 
         return rng, best_model, best_state, loss_values
-
-    save_resource = save_model
-    load_resource = load_model
-
-    def print_parameters(self):
-        raise NotImplementedError(
-            "print_parameters is not implemented for FlowMatchingModel"
-        )

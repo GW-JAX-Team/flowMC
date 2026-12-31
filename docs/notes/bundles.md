@@ -123,7 +123,7 @@ The local step size targets an acceptance rate of ~65%.
 ## RQSpline_HMC_PT_Bundle
 
 Extends `RQSpline_HMC_Bundle` with parallel tempering.
-The constructor accepts all `RQSpline_HMC_Bundle` parameters plus the parallel tempering parameters (`logprior`, `n_temperatures`, `max_temperature`, `n_tempered_steps`).
+The constructor accepts all `RQSpline_HMC_Bundle` parameters plus the parallel tempering parameters (`logprior`, `n_temperatures`, `max_temperature`, `n_tempered_steps`, `adapt_temperatures`).
 
 ```python
 from flowMC.resource_strategy_bundle.RQSpline_HMC_PT import RQSpline_HMC_PT_Bundle
@@ -133,7 +133,7 @@ from flowMC.resource_strategy_bundle.RQSpline_HMC_PT import RQSpline_HMC_PT_Bund
 
 ## RQSpline_GRW_Bundle
 
-Uses a **Gaussian random walk** (Metropolis–Hastings) as the local sampler.
+Uses a **Gaussian random walk** (Metropolis-Hastings) as the local sampler.
 No gradient is required, making this the right choice when `logpdf` is not differentiable.
 The optimal acceptance rate for a Gaussian random walk is ~23%.
 
@@ -168,22 +168,23 @@ from flowMC.resource_strategy_bundle.RQSpline_GRW_PT import RQSpline_GRW_PT_Bund
 
 ## Sampling loop structure
 
-Every bundle organises sampling into a **training phase** followed by a **production phase**.
+Every bundle organizes sampling into a **training phase** followed by a **production phase**.
 
 **Training phase** (`n_training_loops` iterations):
 
-1. Run `n_local_steps` local MCMC steps per chain
-2. (Optional) Adapt the local step size
-3. Run `n_global_steps` NF proposal steps per chain
+1. (PT bundles) Take local steps at every temperature and attempt swaps between neighboring temperatures, then (optional) adapt the temperature ladder
+2. Run `n_local_steps` local MCMC steps per chain
+3. (Optional) Adapt the local step size
 4. Train the normalizing flow for `n_epochs` on accumulated samples
-5. (PT bundles) Attempt parallel-tempering swaps at the start of each loop
+5. Run `n_global_steps` NF proposal steps per chain
+6. (Optional) Check the early-stopping criterion
 
 **Production phase** (`n_production_loops` iterations):
 
-1. Run `n_local_steps` local MCMC steps per chain
-2. Run `n_global_steps` NF proposal steps per chain
-3. (PT bundles) Attempt parallel-tempering swaps at the start of each loop
+1. (PT bundles) Take local steps at every temperature and attempt swaps, with the temperature ladder fixed
+2. Run `n_local_steps` local MCMC steps per chain
+3. Run `n_global_steps` NF proposal steps per chain
 
 The flow is not updated during the production phase, so detailed balance is restored and standard MCMC convergence diagnostics can be applied safely.
 
-Early stopping can terminate the training phase early once the global acceptance rate has stabilised; see [`early_stopping`](hyperparameters.md#early_stopping).
+Early stopping can terminate the training phase early once the global acceptance rate has stabilized; see [`early_stopping`](hyperparameters.md#early_stopping).

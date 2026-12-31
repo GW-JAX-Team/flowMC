@@ -66,7 +66,13 @@ def _make_periodic_arrays(n_dims: int, periodic: dict):
 
 
 def _build_sampler(
-    rng_key, kernel, kernel_name: str, n_chains: int, n_dims: int, n_steps: int
+    rng_key,
+    kernel,
+    kernel_name: str,
+    n_chains: int,
+    n_dims: int,
+    n_steps: int,
+    outdir: str,
 ) -> Sampler:
     positions_buf = Buffer("positions", (n_chains, n_steps, n_dims), 1)
     log_prob_buf = Buffer("log_prob", (n_chains, n_steps), 1)
@@ -97,6 +103,7 @@ def _build_sampler(
         resources=resources,
         strategies={"take_steps": strategy},
         strategy_order=["take_steps"],
+        outdir=outdir,
     )
 
 
@@ -154,7 +161,7 @@ def _assert_boundary_crossing_and_recovery(
 # ---------------------------------------------------------------------------
 
 
-def test_mala_end_to_end_periodic_boundary_crossing():
+def test_mala_end_to_end_periodic_boundary_crossing(tmp_path):
     """MALA: full Sampler pipeline crosses 0/2π and recovers the target distribution."""
     n_dims, n_chains, n_steps = 2, 24, 200
     key = jax.random.key(42)
@@ -168,12 +175,14 @@ def test_mala_end_to_end_periodic_boundary_crossing():
     kernel = MALA(
         step_size=jnp.full(n_dims, 0.2), periodic_mask=mask, periodic_bounds=bounds
     )
-    sampler = _build_sampler(k_sampler, kernel, "MALA", n_chains, n_dims, n_steps)
+    sampler = _build_sampler(
+        k_sampler, kernel, "MALA", n_chains, n_dims, n_steps, str(tmp_path)
+    )
     sampler.sample(initial_position, {})
     _assert_boundary_crossing_and_recovery(_get_samples(sampler, n_dims), "MALA")
 
 
-def test_hmc_end_to_end_periodic_boundary_crossing():
+def test_hmc_end_to_end_periodic_boundary_crossing(tmp_path):
     """HMC: full Sampler pipeline crosses 0/2π and recovers the target distribution."""
     n_dims, n_chains, n_steps = 2, 24, 200
     key = jax.random.key(43)
@@ -190,12 +199,14 @@ def test_hmc_end_to_end_periodic_boundary_crossing():
         periodic_mask=mask,
         periodic_bounds=bounds,
     )
-    sampler = _build_sampler(k_sampler, kernel, "HMC", n_chains, n_dims, n_steps)
+    sampler = _build_sampler(
+        k_sampler, kernel, "HMC", n_chains, n_dims, n_steps, str(tmp_path)
+    )
     sampler.sample(initial_position, {})
     _assert_boundary_crossing_and_recovery(_get_samples(sampler, n_dims), "HMC")
 
 
-def test_grw_end_to_end_periodic_boundary_crossing():
+def test_grw_end_to_end_periodic_boundary_crossing(tmp_path):
     """GRW: full Sampler pipeline crosses 0/2π and recovers the target distribution."""
     n_dims, n_chains, n_steps = 2, 24, 300
     key = jax.random.key(44)
@@ -210,7 +221,9 @@ def test_grw_end_to_end_periodic_boundary_crossing():
         periodic_mask=mask,
         periodic_bounds=bounds,
     )
-    sampler = _build_sampler(k_sampler, kernel, "GRW", n_chains, n_dims, n_steps)
+    sampler = _build_sampler(
+        k_sampler, kernel, "GRW", n_chains, n_dims, n_steps, str(tmp_path)
+    )
     sampler.sample(initial_position, {})
     _assert_boundary_crossing_and_recovery(_get_samples(sampler, n_dims), "GRW")
 
@@ -220,7 +233,7 @@ def test_grw_end_to_end_periodic_boundary_crossing():
 # ---------------------------------------------------------------------------
 
 
-def test_bundle_end_to_end_periodic_boundary_crossing():
+def test_bundle_end_to_end_periodic_boundary_crossing(tmp_path):
     """RQSpline_MALA_Bundle: full training+production pipeline crosses 0/2π.
 
     Uses the complete bundle (local MALA steps + NF global steps + adaptation)
@@ -261,6 +274,7 @@ def test_bundle_end_to_end_periodic_boundary_crossing():
         n_chains=n_chains,
         rng_key=k_sampler,
         resource_strategy_bundles=bundle,
+        outdir=str(tmp_path),
     )
     sampler.sample(initial_position, {})
 

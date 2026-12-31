@@ -11,7 +11,7 @@ def log_posterior(x, data: dict):
     return -0.5 * jnp.sum((x - data["data"]) ** 2)
 
 
-def test_quickstart():
+def test_quickstart(tmp_path):
     # Initializing the strategy bundle
     n_dims = 2
     n_chains = 10
@@ -40,6 +40,7 @@ def test_quickstart():
         n_chains=n_chains,
         rng_key=key_2,
         resource_strategy_bundles=bundle,
+        outdir=str(tmp_path),
     )
 
     sampler.sample(initial_position, {"data": jnp.arange(n_dims).astype(jnp.float32)})

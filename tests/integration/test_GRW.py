@@ -23,7 +23,7 @@ def dual_moon_pe(x: Float[Array, " n_dims"], data: dict):
     return -(term1 - logsumexp(term2) - logsumexp(term3))
 
 
-def test_grw_end_to_end():
+def test_grw_end_to_end(tmp_path):
     # Test parameters
     n_dims = 5
     n_chains = 2
@@ -79,6 +79,7 @@ def test_grw_end_to_end():
         resources=resource,
         strategies={"take_steps": strategy},
         strategy_order=["take_steps"],
+        outdir=str(tmp_path),
     )
 
     nf_sampler.sample(initial_position, data)

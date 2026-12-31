@@ -17,7 +17,7 @@ Click any parameter name to jump to its description.
 | [`n_production_loops`](#n_production_loops) | Number of production phase loops |
 | [`n_epochs`](#n_epochs) | Training epochs per loop |
 
-## Local sampler — MALA
+## Local sampler: MALA
 
 | Parameter | Default | Description |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Click any parameter name to jump to its description.
 | [`adapt_step_size_per_dim`](#adapt_step_size_per_dim) | `True` | Auto-adapt per-dimension step sizes |
 | [`periodic`](#periodic) | `None` | Periodic dimensions |
 
-## Local sampler — HMC
+## Local sampler: HMC
 
 | Parameter | Default | Description |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Click any parameter name to jump to its description.
 | [`adapt_step_size_per_dim`](#adapt_step_size_per_dim) | `True` | Auto-adapt per-dimension step sizes |
 | [`periodic`](#periodic) | `None` | Periodic dimensions |
 
-## Local sampler — Gaussian random walk
+## Local sampler: Gaussian random walk
 
 | Parameter | Default | Description |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Click any parameter name to jump to its description.
 | Parameter | Default | Description |
 | --- | --- | --- |
 | [`rq_spline_n_layers`](#rq_spline_n_layers) | `4` | Number of coupling layers |
-| [`rq_spline_hidden_units`](#rq_spline_hidden_units) | `[32, 32]` | Hidden layer widths |
+| [`rq_spline_hidden_units`](#rq_spline_hidden_units) | `(32, 32)` | Hidden layer widths |
 | [`rq_spline_n_bins`](#rq_spline_n_bins) | `8` | Spline bins per layer |
 | [`n_NFproposal_batch_size`](#n_nfproposal_batch_size) | `10000` | NF sampling batch size |
 
@@ -89,7 +89,8 @@ Click any parameter name to jump to its description.
 | [`logprior`](#logprior) | flat | Log-prior function |
 | [`n_temperatures`](#n_temperatures) | `5` | Number of temperature levels |
 | [`max_temperature`](#max_temperature) | `5.0` | Highest temperature |
-| [`n_tempered_steps`](#n_tempered_steps) | `-1` | Swap attempts per loop |
+| [`n_tempered_steps`](#n_tempered_steps) | `-1` | Local steps per temperature per loop |
+| [`adapt_temperatures`](#adapt_temperatures) | `True` | Adapt the temperature ladder during training |
 
 ---
 
@@ -97,12 +98,12 @@ Click any parameter name to jump to its description.
 
 ### rng_key
 
-A JAX PRNG key used to initialise all random state inside the bundle (chain positions, model weights, optimizer state).
+A JAX PRNG key used to initialize the normalizing flow weights.
 
 ### n_chains
 
 Number of parallel chains.
-The algorithm parallelises all chains simultaneously via `vmap`, so the performance benefit saturates once the chains fill the available hardware threads.
+The algorithm parallelizes all chains simultaneously via `vmap`, so the performance benefit saturates once the chains fill the available hardware threads.
 More chains give a better picture of the global landscape, which helps train the normalizing flow faster and reduces the chance of mode collapse.
 
 ### n_dims
@@ -127,15 +128,15 @@ These are independent-MH moves drawn from the current flow, so they are most eff
 
 ### n_training_loops
 
-Number of local–global–train cycles to run in the training phase.
+Number of training loops to run.
 During each cycle the local sampler runs, the flow is trained on the accumulated samples, and the global proposer runs.
 Increasing this gives the flow more opportunities to improve, at the cost of a longer warmup.
 
 ### n_production_loops
 
-Number of local–global cycles to run in the production phase.
+Number of local-global cycles to run in the production phase.
 The flow is not updated during production, so detailed balance is restored and standard MCMC convergence diagnostics apply.
-All production samples are stored.
+Production samples are stored, thinned by `local_thinning` and `global_thinning`.
 
 ### n_epochs
 
@@ -148,33 +149,38 @@ Higher values improve the flow fit but increase training time per loop.
 
 ### mala_step_size
 
-*MALA bundles only.* Initial step size for MALA.
+*MALA bundles only.*
+Initial step size for MALA.
 Default `1e-1`.
 Accepts either a scalar (broadcast to all dimensions) or a 1-D array of length `n_dims` to set a different initial step size per dimension.
 The optimal MALA acceptance rate is ~57%, and `adapt_step_size` will drive the step size toward that target automatically.
 
 ### hmc_step_size
 
-*HMC bundles only.* Initial leapfrog step size.
+*HMC bundles only.*
+Initial leapfrog step size.
 Default `0.1`.
 The optimal HMC acceptance rate is ~65%.
 
 ### hmc_n_leapfrog
 
-*HMC bundles only.* Number of leapfrog steps per HMC proposal.
+*HMC bundles only.*
+Number of leapfrog steps per HMC proposal.
 Default `10`.
 More steps produce proposals further along the trajectory but increase cost per step.
 
 ### condition_matrix
 
-*HMC bundles only.* Diagonal of the inverse mass matrix (preconditioning matrix).
+*HMC bundles only.*
+Diagonal of the inverse mass matrix (preconditioning matrix).
 Default `1` (scalar, broadcast to all dimensions).
 Pass a 1-D array of length `n_dims` to set per-dimension scales.
 Useful when parameters have very different characteristic scales.
 
 ### grw_step_size
 
-*GRW bundles only.* Initial step size for the Gaussian random walk proposal.
+*GRW bundles only.*
+Initial step size for the Gaussian random walk proposal.
 Default `1e-1`.
 Accepts either a scalar (broadcast to all dimensions) or a 1-D array of length `n_dims` to set a different initial step size per dimension.
 The optimal random-walk acceptance rate is ~23%.
@@ -202,7 +208,7 @@ Default `None` (no periodic dimensions).
 Proposals in periodic dimensions are automatically wrapped into `[lower, upper]`.
 
 ```python
-# e.g. dim 0 is periodic on [0, 2π] and dim 2 on [-1, 1]
+# e.g. dim 0 is periodic on [0, 2*pi] and dim 2 on [-1, 1]
 periodic = {0: (0.0, 6.283), 2: (-1.0, 1.0)}
 ```
 
@@ -218,8 +224,8 @@ More layers increase expressive power at the cost of memory and training time.
 
 ### rq_spline_hidden_units
 
-List of hidden layer widths for the conditioner MLPs inside each coupling layer.
-Default `[32, 32]`.
+Hidden layer widths for the conditioner MLPs inside each coupling layer.
+Default `(32, 32)`.
 Increasing the width or depth improves the flow's capacity to represent complex distributions.
 
 ### rq_spline_n_bins
@@ -230,9 +236,9 @@ More bins give a finer piecewise approximation.
 
 ### n_NFproposal_batch_size
 
-Batch size used when running the NF proposal over many steps.
-Default `10000`.
-When `n_global_steps` exceeds this value, the flow samples are computed in chunks of this size using `jax.lax.map` rather than a single `vmap`, reducing peak memory.
+Number of flow proposals per chain that the global steps evaluate at once.
+Default `10000`; must be at least 1.
+When `n_global_steps` exceeds this value, each chain's proposals are evaluated in chunks of this size using `jax.lax.map` rather than a single `vmap`, reducing peak memory.
 
 ---
 
@@ -271,15 +277,16 @@ Reducing this value focuses the flow on the current mode but risks forgetting re
 
 ### chain_batch_size
 
-If non-zero, splits the `vmap` over chains into sequential batches of this size.
-Default `0` (no splitting; all chains are vmapped at once).
+If positive, splits the `vmap` over chains in the local and global steps into sequential batches of this size.
+Default `0` (no splitting; all chains are vmapped at once); must not be negative.
 Use this when vmapping over all chains simultaneously exceeds device memory.
 
 ### local_thinning
 
 Store every `local_thinning`-th position from the local sampler.
 Default `1` (store all).
-All `n_local_steps` are always executed — thinning only controls which steps are written to the buffer.
+All `n_local_steps` are always executed; thinning only controls which steps are written to the buffer.
+If `local_thinning` does not divide `n_local_steps`, the remaining steps at the end of each loop are executed but not stored.
 Increasing it reduces memory and the number of training samples available to the normalizing flow, but also reduces autocorrelation in the stored samples.
 The acceptance rate stored per slot is the mean over the corresponding thinning window.
 Note that `local_thinning` must not exceed `n_local_steps`.
@@ -339,6 +346,7 @@ Set to `0` to disable this trigger and rely solely on the stability check.
 
 Log-prior function with signature `logprior(x, data) -> float`.
 Default is a flat prior that always returns `0`.
+With a prior, `logpdf` is the log-likelihood and the target is `logpdf + logprior`.
 The tempered log-density is
 
 $$\log \tilde{p}_T(x) = \frac{1}{T} \log \mathcal{L}(x) + \log \pi(x)$$
@@ -349,17 +357,24 @@ so the prior is preserved at all temperatures.
 
 Number of temperature levels, including the target (temperature = 1).
 Default `5`.
+Must be at least 2.
 Chains at higher temperatures explore the prior more freely and occasionally swap positions with the target chains, helping escape local modes.
 
 ### max_temperature
 
 Highest temperature in the ladder.
 Default `5.0`.
-The temperatures are spaced linearly between 1 and `max_temperature`.
+Must be finite and at least 1.
+The temperatures start spaced linearly between 1 and `max_temperature`.
+With [`adapt_temperatures`](#adapt_temperatures), the intermediate temperatures are adapted during training and the highest stays at `max_temperature`.
 A larger value allows more prior-like exploration but reduces the swap acceptance rate between adjacent levels.
 
 ### n_tempered_steps
 
-Number of parallel-tempering swap attempts per loop.
+Number of local steps taken at every temperature in each loop, before the swap attempts between neighboring temperatures.
 Default `-1`, which is interpreted as equal to `n_local_steps`.
-Reduce this to save computation if swap acceptance is low.
+
+### adapt_temperatures
+
+Default `True`.
+During training, the intermediate temperatures move toward equal swap acceptance between neighboring levels, with the lowest at 1 and the highest at `max_temperature`, and the ladder stays fixed during production.

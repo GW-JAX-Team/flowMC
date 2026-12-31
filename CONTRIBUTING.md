@@ -6,14 +6,14 @@ See the guidelines below.
 ## Expectations
 
 flowMC is developed and maintained by the GW JAX Team and community contributors.
-While we try to be responsive, we don’t always get to every issue immediately.
+While we try to be responsive, we don't always get to every issue immediately.
 If it has been more than a week or two, feel free to ping the maintainers on the issue.
 
 ## Did you find a bug?
 
 **Ensure the bug was not already reported** by searching on GitHub under [Issues](https://github.com/GW-JAX-Team/flowMC/issues).
-If you’re unable to find an open issue addressing the problem, [open a new one](https://github.com/GW-JAX-Team/flowMC/issues/new).
-Be sure to include a **title and clear description**, as much relevant information as possible, and the simplest possible **code sample** demonstrating the expected behaviour that is not occurring.
+If you're unable to find an open issue addressing the problem, [open a new one](https://github.com/GW-JAX-Team/flowMC/issues/new).
+Be sure to include a **title and clear description**, as much relevant information as possible, and the simplest possible **code sample** demonstrating the expected behavior that is not occurring.
 
 ## Did you write a patch that fixes a bug?
 

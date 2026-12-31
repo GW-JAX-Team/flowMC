@@ -467,3 +467,105 @@ class TestRQSplineGRWPTBundle:
                 n_epochs=1,
                 global_thinning=10,
             )
+
+
+@pytest.mark.parametrize(
+    "bundle_cls",
+    [RQSpline_MALA_PT_Bundle, RQSpline_HMC_PT_Bundle, RQSpline_GRW_PT_Bundle],
+)
+def test_pt_bundle_tempers_only_the_likelihood(bundle_cls):
+    def logprior(x, _):
+        return -0.5 * ((x - 3.0) ** 2).sum()
+
+    bundle = bundle_cls(
+        rng_key=jax.random.key(0),
+        n_chains=2,
+        n_dims=3,
+        logpdf=logpdf,
+        n_local_steps=10,
+        n_global_steps=5,
+        n_training_loops=2,
+        n_production_loops=1,
+        n_epochs=3,
+        logprior=logprior,
+    )
+    x = jnp.array([0.5, -1.0, 2.0])
+    log_likelihood, log_prior = logpdf(x, {}), logprior(x, {})
+    assert jnp.isclose(bundle.resources["logpdf"](x, {}), log_likelihood + log_prior)
+    assert jnp.isclose(
+        bundle.resources["tempered_logpdf"].tempered_log_pdf(4.0, x, {}),
+        log_likelihood / 4.0 + log_prior,
+    )
+
+
+@pytest.mark.parametrize(
+    "bundle_cls",
+    [RQSpline_MALA_PT_Bundle, RQSpline_HMC_PT_Bundle, RQSpline_GRW_PT_Bundle],
+)
+def test_pt_bundle_adapts_temperatures_during_training(bundle_cls):
+    n_training_loops = 2
+    kwargs = {
+        "rng_key": jax.random.key(0),
+        "n_chains": 2,
+        "n_dims": 3,
+        "logpdf": logpdf,
+        "n_local_steps": 10,
+        "n_global_steps": 5,
+        "n_training_loops": n_training_loops,
+        "n_production_loops": 1,
+        "n_epochs": 3,
+    }
+    bundle = bundle_cls(**kwargs)
+    order = bundle.strategy_order
+    adaptation_indices = [
+        i for i, name in enumerate(order) if name == "adapt_temperatures"
+    ]
+
+    assert len(adaptation_indices) == n_training_loops
+    production_start = order.index("update_state")
+    for i in adaptation_indices:
+        assert 0 < i < production_start
+        assert order[i - 1] == "parallel_tempering"
+    assert "swap_acceptances" in bundle.resources
+
+    bundle = bundle_cls(**kwargs, adapt_temperatures=False)
+    assert "adapt_temperatures" not in bundle.strategy_order
+    assert "swap_acceptances" in bundle.resources
+
+
+@pytest.mark.parametrize(
+    "bundle_cls",
+    [RQSpline_MALA_PT_Bundle, RQSpline_HMC_PT_Bundle, RQSpline_GRW_PT_Bundle],
+)
+@pytest.mark.parametrize(
+    "kwargs,match",
+    [
+        ({"n_temperatures": 1}, r"n_temperatures \(1\) must be at least 2"),
+        (
+            {"max_temperature": 0.5},
+            r"max_temperature \(0\.5\) must be finite and at least 1\.",
+        ),
+        (
+            {"max_temperature": float("nan")},
+            r"max_temperature \(nan\) must be finite and at least 1\.",
+        ),
+        (
+            {"max_temperature": float("inf")},
+            r"max_temperature \(inf\) must be finite and at least 1\.",
+        ),
+    ],
+)
+def test_pt_bundle_invalid_temperatures(bundle_cls, kwargs, match):
+    with pytest.raises(ValueError, match=match):
+        bundle_cls(
+            rng_key=jax.random.key(0),
+            n_chains=2,
+            n_dims=3,
+            logpdf=logpdf,
+            n_local_steps=10,
+            n_global_steps=5,
+            n_training_loops=1,
+            n_production_loops=1,
+            n_epochs=1,
+            **kwargs,
+        )

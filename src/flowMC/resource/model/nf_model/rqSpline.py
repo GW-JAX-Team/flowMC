@@ -389,12 +389,17 @@ class MaskedCouplingRQSpline(NFModel):
     base_dist: Distribution
     layers: list[Bijection]
 
+    @property
+    def _n_layers(self) -> int | None:
+        leaves = jax.tree_util.tree_leaves(eqx.filter(self.layers, eqx.is_array))
+        return leaves[0].shape[0] if leaves else None
+
     def __repr__(self):
         return (
             "MaskedCouplingRQSpline with n_features="
             + str(self._n_features)
             + ", n_layers="
-            + str(len(self.layers))
+            + str(self._n_layers)
         )
 
     def __init__(
@@ -413,7 +418,7 @@ class MaskedCouplingRQSpline(NFModel):
             n_layers (int): Number of masked coupling layers.
             hidden_size (Sequence[int]): Hidden layer widths for the conditioner MLP.
             num_bins (int): Number of rational-quadratic spline bins.
-            key (Key): JAX PRNGKey for parameter initialisation.
+            key (Key): JAX PRNGKey for parameter initialization.
             spline_range (tuple[float, float]): ``(min, max)`` range of the spline.
                 Inputs outside this range are mapped linearly. Defaults to ``(-10.0, 10.0)``.
             **kwargs: Optional overrides:
@@ -538,6 +543,6 @@ class MaskedCouplingRQSpline(NFModel):
     def print_parameters(self):
         logger.debug("RQSpline parameters:")
         logger.debug(f"  - n_features: {self.n_features}")
-        logger.debug(f"  - n_layers: {len(self.layers)}")
+        logger.debug(f"  - n_layers: {self._n_layers}")
         logger.debug(f"  - Data mean: {self.data_mean}")
         logger.debug(f"  - Data covariance: {self.data_cov}")

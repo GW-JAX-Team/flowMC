@@ -9,7 +9,6 @@ from flowMC.resource.base import Resource
 from flowMC.resource.buffers import Buffer
 from flowMC.resource.kernel.base import ProposalBase
 from flowMC.resource.logPDF import TemperedPDF
-from flowMC.resource.states import State
 from flowMC.strategy.base import Strategy
 from flowMC.utils.logging import enable_verbose_logging
 
@@ -39,7 +38,6 @@ class ParallelTempering(Strategy):
         tempered_logpdf_name: str,
         kernel_name: str,
         tempered_buffer_names: list[str],
-        state_name: str,
         verbose: bool = False,
     ) -> None:
         """
@@ -48,17 +46,23 @@ class ParallelTempering(Strategy):
             tempered_logpdf_name (str): Resource key for the
                 ``flowMC.resource.logPDF.TemperedPDF``.
             kernel_name (str): Resource key for the local proposal kernel.
-            tempered_buffer_names (list[str]): Resource keys for the tempered-position
-                buffer and the temperature buffer (in that order).
-            state_name (str): Resource key for the sampler
-                ``flowMC.resource.states.State``.
+            tempered_buffer_names (list[str]): Resource keys for the tempered positions
+                (n_chains, n_temps - 1, n_dims), temperatures (n_temps,), and
+                swap acceptance flags (n_chains, n_temps - 1), in that order.
             verbose (bool): Enable debug logging. Defaults to False.
+
+        Raises:
+            ValueError: If tempered_buffer_names does not have three entries.
         """
+        if len(tempered_buffer_names) != 3:
+            raise ValueError(
+                f"tempered_buffer_names ({tempered_buffer_names}) must have three "
+                "entries: tempered positions, temperatures, swap acceptance flags."
+            )
         self.n_steps = n_steps
         self.tempered_logpdf_name = tempered_logpdf_name
         self.kernel_name = kernel_name
         self.tempered_buffer_names = tempered_buffer_names
-        self.state_name = state_name
         if verbose:
             enable_verbose_logging(logger)
 
@@ -73,19 +77,17 @@ class ParallelTempering(Strategy):
         dict[str, Resource],
         Float[Array, "n_chains n_dim"],
     ]:
-        """
-        Resources must contain:
-            - TemperedPDF
-            - Local kernel
-            - A buffer holding the tempered positions
-            - A buffer holding the temperatures
+        """Take local steps, exchange samples, and store hot positions and swap flags.
 
-        This strategy has 3 main steps:
-        1. Sample from the tempered PDF using the local kernel for n_steps
-        2. Exchange the samples between the temperatures
-        3. Adapt the temperatures based on the acceptance rate
+        Args:
+            rng_key: JAX PRNG key.
+            resources: Tempered PDF, local kernel, and buffers for the hot positions,
+                temperatures, and swap acceptance flags.
+            initial_position: Current positions of the cold chains.
+            data: Additional data passed to the tempered PDF.
 
-        TODO: Add way to turn of temperature adaptation to maintain detail balance.
+        Returns:
+            Tuple of the updated RNG key, resources, and cold-chain positions.
         """
 
         rng_key, subkey = jax.random.split(rng_key)
@@ -94,14 +96,12 @@ class ParallelTempering(Strategy):
         tempered_logpdf = resources[self.tempered_logpdf_name]
         assert isinstance(tempered_logpdf, TemperedPDF)
         tempered_positions = resources[self.tempered_buffer_names[0]]
-        assert isinstance(
-            tempered_positions, Buffer
-        )  # Shape (n_chains, n_temps, n_dims)
+        assert isinstance(tempered_positions, Buffer)
 
         temperatures = resources[self.tempered_buffer_names[1]]
         assert isinstance(temperatures, Buffer)
-        state = resources[self.state_name]
-        assert isinstance(state, State)
+        swap_acceptances = resources[self.tempered_buffer_names[2]]
+        assert isinstance(swap_acceptances, Buffer)
 
         initial_position = jnp.concatenate(
             [initial_position[:, None, :], tempered_positions.data],
@@ -135,15 +135,10 @@ class ParallelTempering(Strategy):
         mean_accs = jnp.mean(do_accepts)
         logger.debug(f"Mean acceptance of exchange steps in PT: {mean_accs:.4f}")
 
-        # Update the buffers
-        if state.data["training"]:
-            tempered_positions.update_buffer(positions[:, 1:], 0)
-
-            # Adapt the temperatures
-            temperatures.update_buffer(
-                eqx.filter_jit(self._adapt_temperature)(temperatures.data, do_accepts),
-                0,
-            )
+        tempered_positions.update_buffer(positions[:, 1:], 0)
+        swap_acceptances.update_buffer(
+            do_accepts.astype(swap_acceptances.data.dtype), 0
+        )
 
         return rng_key, resources, positions[:, 0]
 
@@ -411,41 +406,3 @@ class ParallelTempering(Strategy):
             )
         )
         return positions, log_probs, do_accept
-
-    def _adapt_temperature(
-        self,
-        temperatures: Float[Array, " n_temps"],
-        do_accept: Bool[Array, "n_chains n_exchanges"],
-    ) -> Float[Array, " n_temps"]:
-        """
-        Adapt the temperatures based on the acceptance rates.
-
-        Args:
-            temperatures (Float[Array, "n_temps"]): Current temperatures.
-            do_accept (Bool[Array, "n_chains n_exchanges"]): Acceptance flags for each
-                chain and exchange step, where n_exchanges = n_temps - 1.
-
-        Returns:
-            Float[Array, "n_temps"]: Updated temperatures.
-
-        TODO: The adaptation now let's the temperature to go above the maximum temperature.
-        Need to add a check to prevent this.
-        """
-        # Adapt the temperature based on the acceptance rate
-
-        logger.debug("Adapting temperatures based on acceptance rates")
-
-        acceptance_rate = jnp.mean(do_accept, axis=0)
-        damping_factor = (100.0 / do_accept.shape[0]) * (
-            acceptance_rate[:-1] - acceptance_rate[1:]
-        )
-        new_temperatures = temperatures
-        for i in range(1, temperatures.shape[0] - 1):
-            new_temperatures = new_temperatures.at[i].set(
-                new_temperatures[i - 1]
-                + (temperatures[i] - temperatures[i - 1])
-                * jnp.exp(damping_factor[i - 1])
-            )
-
-        # jax.debug.print("{} {} {} {}", temperatures, acceptance_rate, damping_factor, new_temperatures )
-        return new_temperatures

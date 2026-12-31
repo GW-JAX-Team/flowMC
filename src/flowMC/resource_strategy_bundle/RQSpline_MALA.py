@@ -77,7 +77,7 @@ class RQSpline_MALA_Bundle(ResourceStrategyBundle):
         """Build all resources and strategies for an RQSpline + MALA sampling run.
 
         Args:
-            rng_key (Key): JAX PRNGKey used to initialise the normalizing flow.
+            rng_key (Key): JAX PRNGKey used to initialize the normalizing flow.
             n_chains (int): Number of parallel MCMC chains.
             n_dims (int): Dimensionality of the target distribution.
             logpdf (Callable): Log-PDF ``f(x, data) -> Float``.

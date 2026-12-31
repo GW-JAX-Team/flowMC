@@ -66,7 +66,19 @@ class AdaptStepSize(Strategy):
             n_loops_skip: Skip adaptation for the first N calls to allow chains
                 to reach a stable state before adapting (warmup period).
             verbose: Whether to log adaptation information.
+
+        Raises:
+            ValueError: If target_acceptance_rate is not in (0, 1) or
+                acceptance_window is negative.
         """
+        if not 0.0 < target_acceptance_rate < 1.0:
+            raise ValueError(
+                f"target_acceptance_rate ({target_acceptance_rate}) must be in (0, 1)."
+            )
+        if acceptance_window < 0:
+            raise ValueError(
+                f"acceptance_window ({acceptance_window}) must be at least 0."
+            )
         self.kernel_name = kernel_name
         self.state_name = state_name
         self.acceptance_buffer_key = acceptance_buffer_key
@@ -172,7 +184,7 @@ class AdaptStepSizePerDim(Strategy):
     vector while ``AdaptStepSize`` continues to control its *global scale*.
 
     The positions buffer is fully overwritten every training loop (written from offset 0),
-    so all stored positions are already from the most recent loop — no burn-in bias.
+    so all stored positions are already from the most recent loop, with no burn-in bias.
     Pass ``window=n_local_steps // local_thinning`` so the window covers exactly one
     training loop's worth of stored positions.  The fixed shape limits the array that
     enters the JIT-compiled variance kernel, keeping per-call runtime low.
@@ -272,7 +284,7 @@ class AdaptStepSizePerDim(Strategy):
         # positions: (n_chains, n_steps, n_dims)
         positions = positions_buffer.data
 
-        # Slice the last `window` steps per chain — fixed shape, JIT-cache-friendly.
+        # Slice the last `window` steps per chain: fixed shape, JIT-cache-friendly.
         # Python slicing handles buffers smaller than window gracefully (returns all).
         recent = positions[:, -self.window :, :]  # (n_chains, W, n_dims)
 
@@ -285,7 +297,7 @@ class AdaptStepSizePerDim(Strategy):
 
         sigma = self._compute_sigma(flat, mask)
 
-        # Target profile: normalised to geometric mean 1
+        # Target profile: normalized to geometric mean 1
         log_sigma = jnp.log(sigma)
         target_profile = jnp.exp(log_sigma - jnp.mean(log_sigma))
 

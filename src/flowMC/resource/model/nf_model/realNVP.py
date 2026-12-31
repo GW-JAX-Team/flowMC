@@ -149,7 +149,7 @@ class RealNVP(NFModel):
             n_features (int): Dimensionality of the data.
             n_layers (int): Number of affine coupling layers.
             n_hidden (int): Number of hidden units per coupling-layer MLP.
-            key (Key): JAX PRNGKey for parameter initialisation.
+            key (Key): JAX PRNGKey for parameter initialization.
             **kwargs: Optional overrides:
                 - ``base_dist`` (Distribution): Custom base distribution.
                   Defaults to a standard Gaussian.

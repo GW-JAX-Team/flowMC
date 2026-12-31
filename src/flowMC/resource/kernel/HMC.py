@@ -34,7 +34,7 @@ class HMC(ProposalBase):
 
     @property
     def n_leapfrog(self) -> int:
-        return self.leapfrog_coefs.shape[0] - 2
+        return self.leapfrog_coefs.shape[0] - 1
 
     def __repr__(self):
         return (
@@ -64,11 +64,24 @@ class HMC(ProposalBase):
             periodic_bounds: Array of shape (n_dim, 2) with [lower, upper] bounds
                 for each periodic dimension. Only used where periodic_mask is True.
                 If None, no periodic boundaries are applied.
+
+        Raises:
+            ValueError: If n_leapfrog is less than 1, or step_size or any element
+                of condition_matrix is not positive.
         """
+        if n_leapfrog < 1:
+            raise ValueError(f"n_leapfrog must be at least 1, got {n_leapfrog}.")
+        if not jnp.all(jnp.asarray(step_size) > 0):
+            raise ValueError(f"step_size must be positive, got {step_size}.")
+        if not jnp.all(jnp.asarray(condition_matrix) > 0):
+            raise ValueError(
+                f"condition_matrix must be positive, got {condition_matrix}."
+            )
         self.condition_matrix = condition_matrix
         self.step_size = step_size
 
-        coefs = jnp.ones((n_leapfrog + 2, 2))
+        # A half kick, then n_leapfrog drift-kick pairs with the last kick halved.
+        coefs = jnp.ones((n_leapfrog + 1, 2))
         coefs = coefs.at[0].set(jnp.array([0, 0.5]))
         coefs = coefs.at[-1].set(jnp.array([1, 0.5]))
         self.leapfrog_coefs = coefs
@@ -84,25 +97,6 @@ class HMC(ProposalBase):
             periodic_bounds = jnp.zeros((n_dim, 2))
         self.periodic_mask = periodic_mask
         self.periodic_bounds = periodic_bounds
-
-    def get_initial_hamiltonian(
-        self,
-        potential: Callable[[Float[Array, " n_dim"], PyTree], Float[Array, "1"]],
-        kinetic: Callable[
-            [Float[Array, " n_dim"], Float[Array, " n_dim"]], Float[Array, "1"]
-        ],
-        rng_key: Key[Array, ""],
-        position: Float[Array, " n_dim"],
-        data: PyTree,
-    ):
-        """Compute the value of the Hamiltonian from positions with initial momentum
-        draw at random from the standard normal distribution."""
-
-        # Sample momentum from N(0, M^-1) where M is diagonal mass matrix
-        momentum = jax.random.normal(rng_key, shape=position.shape) / jnp.sqrt(
-            self.condition_matrix
-        )
-        return potential(position, data) + kinetic(momentum, self.condition_matrix)
 
     def leapfrog_kernel(self, kinetic, potential, carry, extras):
         position, momentum, data, metric, index = carry
@@ -133,7 +127,7 @@ class HMC(ProposalBase):
         (position, momentum, data, metric, _index), _ = jax.lax.scan(
             leapfrog_kernel,
             (position, momentum, data, metric, 0),
-            jnp.arange(self.n_leapfrog + 2),
+            jnp.arange(self.n_leapfrog + 1),
         )
         return position, momentum
 
@@ -212,10 +206,10 @@ class HMC(ProposalBase):
         return tree_at(lambda k: k.step_size, self, new_step_size)
 
     def get_effective_dim_profile(self) -> Float[Array, " n_dim"]:
-        """Return the current per-dim effective step profile normalised to geometric mean 1.
+        """Return the current per-dim effective step profile normalized to geometric mean 1.
 
         The effective step size in dimension i is step_size / sqrt(condition_matrix[i]),
-        so the per-dim profile is 1/sqrt(condition_matrix[i]) normalised to geomean 1.
+        so the per-dim profile is 1/sqrt(condition_matrix[i]) normalized to geomean 1.
         """
         safe = jnp.maximum(
             self.condition_matrix, jnp.finfo(self.condition_matrix.dtype).eps
@@ -246,9 +240,3 @@ class HMC(ProposalBase):
         logger.debug(f"  - step_size: {self.step_size}")
         logger.debug(f"  - n_leapfrog: {self.n_leapfrog}")
         logger.debug(f"  - condition_matrix: {self.condition_matrix}")
-
-    def save_resource(self, path):
-        raise NotImplementedError
-
-    def load_resource(self, path):
-        raise NotImplementedError

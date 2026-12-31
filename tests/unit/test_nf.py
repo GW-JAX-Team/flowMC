@@ -108,6 +108,17 @@ def test_rqspline():
     assert log_prob.shape == (2,)
 
 
+@pytest.mark.parametrize("n_layers", [1, 4])
+def test_rqspline_repr_shows_the_layer_count(n_layers):
+    model = MaskedCouplingRQSpline(3, n_layers, [16, 16], 8, jax.random.key(10))
+
+    assert (
+        repr(model) == f"MaskedCouplingRQSpline with n_features=3, n_layers={n_layers}"
+    )
+    _, static = eqx.partition(model, eqx.is_array)
+    assert repr(static).endswith("n_layers=None")
+
+
 def _rqspline_with_nonidentity_affines(n_features, n_layers, **kwargs):
     model = MaskedCouplingRQSpline(
         n_features, n_layers, [8, 8], 4, jax.random.key(10), **kwargs
@@ -207,6 +218,15 @@ def _assert_same_parameters(model_a, model_b):
     assert len(leaves_a) == len(leaves_b)
     for a, b in zip(leaves_a, leaves_b, strict=True):
         np.testing.assert_allclose(a, b, rtol=1e-5, atol=1e-6)
+
+
+@pytest.mark.parametrize("num_epochs", [3, 20])
+def test_train_shows_the_final_loss(capsys, num_epochs):
+    model, data, optim, state = _training_problem()
+    _, _, _, losses = model.train(
+        jax.random.key(1), data, optim, state, num_epochs, 20, verbose=True
+    )
+    assert f"current loss: {losses[-1]:.3f}" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("batch_size", [20, 100])

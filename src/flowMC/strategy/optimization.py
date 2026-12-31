@@ -49,7 +49,7 @@ class AdamOptimization(Strategy):
     ) -> None:
         """
         Args:
-            logpdf (Callable): Log-PDF ``f(x, data) -> Float`` to maximise.
+            logpdf (Callable): Log-PDF ``f(x, data) -> Float`` to maximize.
             n_steps (int): Number of Adam steps. Defaults to 100.
             learning_rate (float): Adam learning rate. Defaults to 1e-2.
             noise_level (float): Noise scale added to gradients each step.
@@ -86,7 +86,7 @@ class AdamOptimization(Strategy):
         dict[str, Resource],
         Float[Array, "n_chain n_dim"],
     ]:
-        """Optimise all chains toward the mode of the log-PDF.
+        """Optimize all chains toward the mode of the log-PDF.
 
         Args:
             rng_key (Key): JAX PRNGKey (consumed and split internally).
@@ -118,8 +118,8 @@ class AdamOptimization(Strategy):
 
         Args:
             rng_key (Key): JAX PRNGKey for noise generation.
-            objective (Callable): Scalar-valued objective to *minimise*
-                (pass the negated log-PDF to maximise it).
+            objective (Callable): Scalar-valued objective to *minimize*
+                (pass the negated log-PDF to maximize it).
             initial_position (Float[Array, "n_chain n_dim"]): Starting positions.
             data (dict): Auxiliary data passed to the objective.
 

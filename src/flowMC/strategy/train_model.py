@@ -77,7 +77,19 @@ class TrainModel(Strategy):
             history_window (int): Use only the last ``history_window`` thinned
                 steps from the buffer. Defaults to 100.
             verbose (bool): Print training progress bar. Defaults to False.
+
+        Raises:
+            ValueError: If n_epochs or batch_size is below 1, n_max_examples is
+                below 2, or history_window is negative.
         """
+        if n_epochs < 1:
+            raise ValueError(f"n_epochs ({n_epochs}) must be at least 1.")
+        if batch_size < 1:
+            raise ValueError(f"batch_size ({batch_size}) must be at least 1.")
+        if n_max_examples < 2:
+            raise ValueError(f"n_max_examples ({n_max_examples}) must be at least 2.")
+        if history_window < 0:
+            raise ValueError(f"history_window ({history_window}) must be at least 0.")
         self.model_resource = model_resource
         self.data_resource = data_resource
         self.optimizer_resource = optimizer_resource

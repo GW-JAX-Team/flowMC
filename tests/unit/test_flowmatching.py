@@ -3,7 +3,7 @@ import jax
 import jax.numpy as jnp
 import optax
 import pytest
-from diffrax import Dopri5
+from diffrax import Dopri5, ODETerm, diffeqsolve
 
 from flowMC.resource.model.common import MLP
 from flowMC.resource.model.flowmatching.base import (
@@ -54,6 +54,22 @@ class TestSolver:
         logp_arr = jnp.asarray(logp)
         assert logp_arr.size == 1
         assert jnp.isfinite(logp_arr).all()
+
+    def test_log_prob_matches_change_of_variables(self):
+        n_dim = 2
+        mlp = MLP([n_dim + 1, 16, n_dim], key=jax.random.key(1), scale=3.0)
+        solver = Solver(model=mlp, method=Dopri5())
+
+        def forward(x0):
+            term = ODETerm(lambda t, x, args: mlp(jnp.append(x, t)))
+            return diffeqsolve(term, Dopri5(), t0=0.0, t1=1.0, dt0=1e-2, y0=x0).ys[-1]
+
+        x0 = jnp.array([0.3, -0.7])
+        expected = (
+            jax.scipy.stats.norm.logpdf(x0).sum()
+            - jnp.linalg.slogdet(jax.jacrev(forward)(x0))[1]
+        )
+        assert jnp.allclose(solver.log_prob(forward(x0), dt=1e-2), expected)
 
     @pytest.mark.parametrize("dt", [1e-2, 1e-1, 0.5])
     def test_sample_various_dt(self, solver, dt):
@@ -122,7 +138,7 @@ class TestFlowMatchingModel:
         assert samples.shape == (n_samples, n_dim)
         assert jnp.isfinite(samples).all()
         logp = eqx.filter_vmap(model.log_prob)(samples)
-        assert logp.shape == (n_samples, 1)
+        assert logp.shape == (n_samples,)
         assert jnp.isfinite(logp).all()
 
     @pytest.mark.parametrize("n_samples", [1, 5, 10])
@@ -166,10 +182,20 @@ class TestFlowMatchingModel:
         assert jnp.allclose(model2.data_mean, mean)
         assert jnp.allclose(model2.data_cov, cov)
 
-    def test_print_parameters_notimplemented(self, model):
-        model, _key, _n_dim = model
-        with pytest.raises(NotImplementedError):
-            model.print_parameters()
+    @pytest.mark.parametrize("num_epochs", [3, 20])
+    def test_train_shows_the_final_loss(self, model, capsys, num_epochs):
+        model, key, n_dim = model
+        n_batch = 5
+        key_x0, key_x1, key_t, key_train = jax.random.split(key, 4)
+        x0 = jax.random.normal(key_x0, (n_batch, n_dim))
+        x1 = jax.random.normal(key_x1, (n_batch, n_dim))
+        t = jax.random.uniform(key_t, (n_batch, 1))
+        optim = optax.adam(learning_rate=1e-3)
+        state = optim.init(eqx.filter(model, eqx.is_inexact_array))
+        _, _, _, losses = model.train(
+            key_train, (x0, x1, t), optim, state, num_epochs, n_batch, verbose=True
+        )
+        assert f"current loss: {losses[-1]:.3f}" in capsys.readouterr().err
 
     def test_train_step_and_epoch(self, model):
         model, key, n_dim = model

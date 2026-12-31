@@ -17,6 +17,7 @@ from flowMC.resource.optimizer import Optimizer
 from flowMC.resource.states import State
 from flowMC.resource_strategy_bundle.base import ResourceStrategyBundle
 from flowMC.strategy.adapt_step_size import AdaptStepSize, AdaptStepSizePerDim
+from flowMC.strategy.adapt_temperatures import AdaptTemperatures
 from flowMC.strategy.check_early_stop import CheckEarlyStop
 from flowMC.strategy.lambda_function import Lambda
 from flowMC.strategy.parallel_tempering import ParallelTempering
@@ -77,6 +78,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
         n_temperatures: int = 5,
         max_temperature: float = 5.0,
         n_tempered_steps: int = -1,
+        adapt_temperatures: bool = True,
         logprior: Callable[[Float[Array, " n_dim"], dict], FloatScalar] = lambda x, _: (
             jnp.zeros(())
         ),
@@ -91,7 +93,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
         """Build all resources and strategies for an RQSpline + MALA + PT sampling run.
 
         Args:
-            rng_key (Key): JAX PRNGKey used to initialise the normalizing flow.
+            rng_key (Key): JAX PRNGKey used to initialize the normalizing flow.
             n_chains (int): Number of parallel MCMC chains.
             n_dims (int): Dimensionality of the target distribution.
             logpdf (Callable): Log-likelihood ``f(x, data) -> Float``.
@@ -137,6 +139,9 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
                 Defaults to 5.0.
             n_tempered_steps (int): Local kernel steps per temperature per PT exchange.
                 Pass -1 to use ``n_local_steps``. Defaults to -1.
+            adapt_temperatures (bool): Adapt the intermediate temperatures toward equal
+                swap acceptance between neighboring levels during the training phase.
+                Defaults to True.
             logprior (Callable): Log-prior ``f(x, data) -> Float`` used to construct
                 the tempered density. Defaults to a constant-zero prior.
 
@@ -162,6 +167,12 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
                 f"global_thinning ({global_thinning}) must not exceed n_global_steps "
                 f"({n_global_steps}). This would result in zero samples being stored. "
                 f"Either increase n_global_steps or decrease global_thinning."
+            )
+        if n_temperatures < 2:
+            raise ValueError(f"n_temperatures ({n_temperatures}) must be at least 2.")
+        if not 1 <= max_temperature < float("inf"):
+            raise ValueError(
+                f"max_temperature ({max_temperature}) must be finite and at least 1."
             )
 
         n_training_steps = (
@@ -232,14 +243,17 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
             model, n_NFproposal_batch_size=n_NFproposal_batch_size
         )
         optimizer = Optimizer(model=model, learning_rate=learning_rate)
-        logpdf = LogPDF(logpdf, n_dims=n_dims)
+        log_likelihood = LogPDF(logpdf, n_dims=n_dims)
+        # The untempered target is the posterior; only the likelihood is tempered.
+        logpdf = LogPDF(
+            lambda x, data: log_likelihood(x, data) + logprior(x, data), n_dims=n_dims
+        )
 
         # Here are the resources for the parallel tempering
         tempered_logpdf = TemperedPDF(
-            logpdf,
+            log_likelihood,
             logprior,
             n_dims=n_dims,
-            n_temps=n_temperatures,
         )
         tempered_positions = Buffer(
             "tempered_positions", (n_chains, n_temperatures - 1, n_dims), 2
@@ -249,6 +263,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
         temperatures.update_buffer(
             jax.numpy.linspace(1.0, max_temperature, n_temperatures)
         )
+        swap_acceptances = Buffer("swap_acceptances", (n_chains, n_temperatures - 1), 0)
 
         sampler_state = State(
             {
@@ -281,6 +296,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
             "tempered_logpdf": tempered_logpdf,
             "tempered_positions": tempered_positions,
             "temperatures": temperatures,
+            "swap_acceptances": swap_acceptances,
         }
 
         local_stepper = TakeSerialSteps(
@@ -402,8 +418,16 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
             n_steps=n_tempered_steps,
             tempered_logpdf_name="tempered_logpdf",
             kernel_name="local_sampler",
-            tempered_buffer_names=["tempered_positions", "temperatures"],
-            state_name="sampler_state",
+            tempered_buffer_names=[
+                "tempered_positions",
+                "temperatures",
+                "swap_acceptances",
+            ],
+            verbose=verbose,
+        )
+        adapt_temperatures_strat = AdaptTemperatures(
+            temperature_buffer_name="temperatures",
+            swap_acceptance_buffer_name="swap_acceptances",
             verbose=verbose,
         )
 
@@ -471,6 +495,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
             "reset_steppers": reset_steppers_lambda,
             "update_model": update_model_lambda,
             "parallel_tempering": parallel_tempering_strat,
+            "adapt_temperatures": adapt_temperatures_strat,
             "initialize_tempered_positions": initialize_tempered_positions_lambda,
             "adapt_local_sampler": adapt_local_sampler,
             "adapt_local_sampler_per_dim": adapt_local_sampler_per_dim,
@@ -479,6 +504,7 @@ class RQSpline_MALA_PT_Bundle(ResourceStrategyBundle):
 
         training_phase = [
             "parallel_tempering",
+            *(("adapt_temperatures",) if adapt_temperatures else ()),
             "local_stepper",
             *(("adapt_local_sampler",) if adapt_step_size else []),
             *(("adapt_local_sampler_per_dim",) if adapt_step_size_per_dim else []),

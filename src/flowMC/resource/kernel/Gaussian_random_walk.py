@@ -40,8 +40,13 @@ class GaussianRandomWalk(ProposalBase):
             periodic_bounds: Array of shape (n_dim, 2) with [lower, upper] bounds
                 for each periodic dimension. Only used where periodic_mask is True.
                 If None, no periodic boundaries are applied.
+
+        Raises:
+            ValueError: If any element of step_size is not positive.
         """
         super().__init__()
+        if not jnp.all(jnp.asarray(step_size) > 0):
+            raise ValueError(f"step_size must be positive, got {step_size}.")
         self.step_size = step_size
         n_dim = (
             jnp.asarray(step_size).shape[0] if jnp.asarray(step_size).ndim > 0 else 1
@@ -116,7 +121,7 @@ class GaussianRandomWalk(ProposalBase):
         return tree_at(lambda k: k.step_size, self, new_step_size)
 
     def get_effective_dim_profile(self) -> Float[Array, " n_dim"]:
-        """Return the current per-dim step size profile normalised to geometric mean 1."""
+        """Return the current per-dim step size profile normalized to geometric mean 1."""
         safe = jnp.maximum(self.step_size, jnp.finfo(self.step_size.dtype).eps)
         log_step = jnp.log(safe)
         return jnp.exp(log_step - jnp.mean(log_step))
@@ -136,9 +141,3 @@ class GaussianRandomWalk(ProposalBase):
     def print_parameters(self):
         logger.debug("Gaussian Random Walk parameters:")
         logger.debug(f"  - step_size: {self.step_size}")
-
-    def save_resource(self, path):
-        raise NotImplementedError
-
-    def load_resource(self, path):
-        raise NotImplementedError

@@ -9,6 +9,7 @@ from typing import Optional, Protocol, runtime_checkable
 import equinox as eqx
 import jax
 import jax.numpy as jnp
+from jax.experimental.compilation_cache import compilation_cache
 from jaxtyping import Array, Float, Key, PyTree
 
 from flowMC.resource.base import Resource
@@ -121,6 +122,8 @@ class Sampler:
             cache_dir.mkdir(parents=True, exist_ok=True)
             current_cache = getattr(jax.config, "jax_compilation_cache_dir", None)
             if current_cache is None:
+                # Changing the setting alone leaves JAX's previous cache handle open.
+                compilation_cache.reset_cache()
                 jax.config.update("jax_compilation_cache_dir", str(cache_dir))
                 jax.config.update("jax_persistent_cache_min_compile_time_secs", 0.0)
             elif current_cache != str(cache_dir):
@@ -187,7 +190,7 @@ class Sampler:
                     preamble_len = i
                     break
             else:
-                continue  # name doesn't repeat — part of preamble, keep scanning
+                continue  # name doesn't repeat: part of preamble, keep scanning
             break  # period found
 
         n_loops = (reset_idx - preamble_len) // phase_len
@@ -206,7 +209,7 @@ class Sampler:
                 used to verify the logpdf fingerprint.
 
         Returns:
-            ``(start_idx, rng_key, last_step)`` — the strategy index to resume
+            ``(start_idx, rng_key, last_step)``: the strategy index to resume
             from and the restored PRNG key and chain positions.
 
         Raises:
@@ -272,7 +275,7 @@ class Sampler:
                         else repr(type(payload))
                     )
                     logger.warning(
-                        "Cannot restore resource '%s' (method=%r, payload=%s) — removing from resources.",
+                        "Cannot restore resource '%s' (method=%r, payload=%s); removing from resources.",
                         k,
                         method,
                         payload_info,
@@ -315,7 +318,7 @@ class Sampler:
     ) -> None:
         """Atomically write a checkpoint to ``ckpt_path``.
 
-        Writes to a ``.tmp`` file first, then renames — so a crash mid-write
+        Writes to a ``.tmp`` file first, then renames, so a crash mid-write
         leaves the previous checkpoint intact.
 
         The ``"logpdf"`` resource is excluded because it is a user-supplied
@@ -341,10 +344,10 @@ class Sampler:
                 pickle.dumps(v, protocol=pickle.HIGHEST_PROTOCOL)
                 resources_to_save[k] = ("pkl", v)
             # Pickling may execute arbitrary user-defined code; every failure must
-            # use the equivalent Equinox serialisation fallback.
+            # use the equivalent Equinox serialization fallback.
             except Exception as exc:  # noqa: BLE001
                 logger.debug(
-                    "pickle.dumps failed for resource '%s' (%s); falling back to eqx serialisation.",
+                    "pickle.dumps failed for resource '%s' (%s); falling back to eqx serialization.",
                     k,
                     exc,
                 )
@@ -485,17 +488,16 @@ class Sampler:
                 rng_key, self.resources, last_step, data
             )
 
-            if not skip_to_production:
-                for resource in self.resources.values():
-                    if isinstance(resource, State) and resource.data.get(
-                        "early_stopped", False
-                    ):
-                        skip_to_production = True
-                        logger.info(
-                            "[Early stop] Early stop triggered — "
-                            "skipping remaining training loops."
-                        )
-                        break
+            for resource in self.resources.values():
+                if isinstance(resource, State) and resource.data.get(
+                    "early_stopped", False
+                ):
+                    skip_to_production = True
+                    logger.info(
+                        "[Early stop] Early stop triggered: "
+                        "skipping remaining training loops."
+                    )
+                    break
 
             if (
                 ckpt_path is not None
@@ -515,15 +517,8 @@ class Sampler:
         if ckpt_path is not None:
             ckpt_path.unlink(missing_ok=True)
         if self.checkpoint_interval > 0:
-            shutil.rmtree(Path(self.outdir) / "jax_cache", ignore_errors=True)
-            jax.config.update("jax_compilation_cache_dir", None)
-
-    # TODO: Implement quick access and summary functions that operates on buffer
-
-    def serialize(self):
-        """Serialize the sampler object."""
-        raise NotImplementedError
-
-    def deserialize(self):
-        """Deserialize the sampler object."""
-        raise NotImplementedError
+            cache_dir = Path(self.outdir) / "jax_cache"
+            if jax.config.jax_compilation_cache_dir == str(cache_dir):
+                jax.config.update("jax_compilation_cache_dir", None)
+                compilation_cache.reset_cache()
+            shutil.rmtree(cache_dir, ignore_errors=True)

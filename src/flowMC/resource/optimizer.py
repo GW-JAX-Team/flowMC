@@ -5,11 +5,11 @@ from flowMC.resource.base import Resource
 
 
 class Optimizer(Resource):
-    """Adam-W optimiser with gradient clipping for training normalising flow models.
+    """Adam-W optimizer with gradient clipping for training normalizing flow models.
 
     Attributes:
         optim (optax.GradientTransformation): The composed optax update rule.
-        optim_state (optax.OptState): Optimiser state initialised from the model.
+        optim_state (optax.OptState): Optimizer state initialized from the model.
     """
 
     optim: optax.GradientTransformation
@@ -26,8 +26,8 @@ class Optimizer(Resource):
     ) -> None:
         """
         Args:
-            model (eqx.Module): The model whose trainable parameters will be optimised.
-                Used only to initialise the optimiser state.
+            model (eqx.Module): The model whose trainable parameters will be optimized.
+                Used only to initialize the optimizer state.
             learning_rate (float): Adam learning rate. Defaults to 1e-3.
             momentum (float): Adam first-moment decay (``b1``). Defaults to 0.9.
         """
@@ -36,15 +36,3 @@ class Optimizer(Resource):
             optax.adamw(learning_rate=learning_rate, b1=momentum),
         )
         self.optim_state = self.optim.init(eqx.filter(model, eqx.is_inexact_array))
-
-    def __call__(self, params, grads):
-        raise NotImplementedError
-
-    def print_parameters(self):
-        raise NotImplementedError
-
-    def save_resource(self, path: str):
-        raise NotImplementedError
-
-    def load_resource(self, path: str):
-        raise NotImplementedError

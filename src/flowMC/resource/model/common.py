@@ -340,29 +340,3 @@ class Gaussian(Distribution):
         return jax.random.multivariate_normal(
             rng_key, self.mean, self.cov, (n_samples,)
         )
-
-
-class Composable(Distribution):
-    distributions: list[Distribution]
-    partitions: dict[str, tuple[int, int]]
-
-    def __init__(self, distributions: list[Distribution], partitions: dict):
-        self.distributions = distributions
-        self.partitions = partitions
-
-    def log_prob(self, x: Float[Array, " n_dim"]) -> FloatScalar:
-        log_prob: FloatScalar = jnp.zeros(())
-        for dist, (_, ranges) in zip(
-            self.distributions, self.partitions.items(), strict=True
-        ):
-            log_prob = log_prob + dist.log_prob(x[ranges[0] : ranges[1]])
-        return log_prob
-
-    def sample(
-        self, rng_key: Key[Array, ""], n_samples: int
-    ) -> Float[Array, "n_samples n_features"]:
-        samples = []
-        for dist in self.distributions:
-            rng_key, sub_key = jax.random.split(rng_key)
-            samples.append(dist.sample(sub_key, n_samples=n_samples))
-        return jnp.concatenate(samples, axis=-1)
